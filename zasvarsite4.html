@@ -1,0 +1,4181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Hatantuul 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden; /* let #app scroll */
+  font-family: 'DM Sans', sans-serif;
+  background: #1a0828;
+  color: #fff;
+  cursor: auto;
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: scroll;
+  scroll-behavior: smooth;
+  background: #1a0828;
+}
+
+/* ─────────────────────────────────────
+   HERO SECTION — DAY / NIGHT TOGGLE
+───────────────────────────────────── */
+.hero {
+  min-height: 100vh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: background 2s ease;
+  /* NIGHT default */
+  background: radial-gradient(ellipse at 50% 0%, #3a0a50 0%, #200828 40%, #130318 100%);
+}
+.hero.day {
+  background: linear-gradient(180deg, #87ceeb 0%, #b8e4f9 30%, #d4f0ff 55%, #e8f8e8 80%, #c8eca8 100%);
+}
+
+/* ── TOGGLE BUTTON ── */
+.dn-toggle {
+  position: absolute; top: 24px; right: 28px; z-index: 10;
+  display: flex; align-items: center; gap: 10px;
+  cursor: pointer;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 100px;
+  padding: 8px 16px 8px 10px;
+  backdrop-filter: blur(14px);
+  transition: background .4s, border-color .4s, box-shadow .4s;
+  user-select: none;
+}
+.hero.day .dn-toggle {
+  background: rgba(0,0,0,.08);
+  border-color: rgba(0,0,0,.12);
+}
+.dn-toggle:hover { box-shadow: 0 4px 20px rgba(0,0,0,.2); }
+
+/* pill track */
+.dn-track {
+  width: 38px; height: 22px; border-radius: 100px;
+  position: relative;
+  transition: background .5s;
+  background: rgba(80,40,120,.7);
+  flex-shrink: 0;
+}
+.hero.day .dn-track { background: rgba(80,160,240,.8); }
+
+/* thumb */
+.dn-thumb {
+  position: absolute; top: 3px; left: 3px;
+  width: 16px; height: 16px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .75rem; line-height: 1;
+  transition: transform .45s cubic-bezier(0.23,1,0.32,1), background .5s;
+  background: rgba(255,230,100,.95);
+  box-shadow: 0 2px 6px rgba(0,0,0,.35);
+}
+.hero.day .dn-thumb { transform: translateX(16px); }
+
+.dn-label {
+  font-size: .65rem; letter-spacing: .12em; text-transform: uppercase;
+  color: rgba(255,255,255,.55);
+  transition: color .4s;
+}
+.hero.day .dn-label { color: rgba(0,0,0,.45); }
+
+/* ── STARFIELD (night only) ── */
+.hero-stars {
+  position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  transition: opacity 1.2s ease;
+}
+.hero.day .hero-stars { opacity: 0; }
+.star {
+  position: absolute; border-radius: 50%; background: #fff;
+  animation: starTwinkle var(--dur,3s) ease-in-out infinite var(--delay,0s);
+}
+@keyframes starTwinkle {
+  0%,100% { opacity: var(--lo,.15); transform: scale(1); }
+  50%      { opacity: var(--hi,.9);  transform: scale(1.3); }
+}
+
+/* ── SCENE LAYER ── */
+.hero-scene { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+
+/* ── SUN (hidden at night, shown by day) ── */
+.sun-group {
+  opacity: 0;
+  transition: opacity 1.5s ease;
+}
+.hero.day .sun-group { opacity: 1; }
+
+/* sun rays spin */
+@keyframes sunRay { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.sun-rays { transform-origin: 400px 90px; animation: sunRay 18s linear infinite; }
+
+/* sun glow pulse */
+@keyframes sunGlow {
+  0%,100% { filter: drop-shadow(0 0 18px rgba(255,210,60,.5)); }
+  50%      { filter: drop-shadow(0 0 40px rgba(255,220,80,1)) drop-shadow(0 0 80px rgba(255,180,0,.4)); }
+}
+.sun-core { animation: sunGlow 4s ease-in-out infinite; }
+
+/* ── MOON (shown at night, hidden by day) ── */
+.moon-group {
+  opacity: 1; transition: opacity 1.2s ease;
+}
+.hero.day .moon-group { opacity: 0; }
+
+@keyframes moonGlow {
+  0%,100% { filter: drop-shadow(0 0 14px rgba(255,220,180,.4)); }
+  50%      { filter: drop-shadow(0 0 28px rgba(255,220,180,.8)) drop-shadow(0 0 50px rgba(255,180,220,.3)); }
+}
+.moon-group { animation: moonGlow 4s ease-in-out infinite; }
+
+/* ── HILLS — colour shifts day vs night ── */
+.hill-far  { transition: fill 2s ease; fill: #1a0830; }
+.hill-mid  { transition: fill 2s ease; fill: #120620; }
+.hill-near { transition: fill 2s ease; fill: #0e0418; }
+.hero.day .hill-far  { fill: #5a9e6a; }
+.hero.day .hill-mid  { fill: #3d7a4e; }
+.hero.day .hill-near { fill: #2d5e38; }
+
+/* tree silhouettes — day vs night */
+.trees-far  { transition: fill 2s ease; fill: #0d0420; }
+.trees-near { transition: fill 2s ease; fill: #080218; }
+.hero.day .trees-far  { fill: #1e5c2a; }
+.hero.day .trees-near { fill: #163d1e; }
+
+/* ── FIREFLIES (night only) ── */
+.firefly-group { transition: opacity 1.2s ease; }
+.hero.day .firefly-group { opacity: 0; }
+@keyframes ffBlink {
+  0%,100% { opacity: 0; } 50% { opacity: 1; }
+}
+.firefly { animation: ffBlink var(--d,2s) ease-in-out infinite var(--dl,0s); }
+
+/* ── BIRDS (day only) ── */
+.bird-group {
+  opacity: 0; transition: opacity 1.5s ease;
+}
+.hero.day .bird-group { opacity: 1; }
+@keyframes birdFly1 {
+  0%   { transform: translate(-60px, 0); }
+  100% { transform: translate(860px, -30px); }
+}
+@keyframes birdFly2 {
+  0%   { transform: translate(-60px, 0); }
+  100% { transform: translate(860px, 20px); }
+}
+.bflock1 { animation: birdFly1 22s linear infinite; }
+.bflock2 { animation: birdFly2 30s linear infinite 8s; }
+
+/* ── MIST ── */
+@keyframes mistDrift {
+  0%,100% { transform: translateX(0); opacity: .18; }
+  50%      { transform: translateX(12px); opacity: .28; }
+}
+.mist1 { animation: mistDrift 8s ease-in-out infinite; }
+.mist2 { animation: mistDrift 11s ease-in-out infinite 2s reverse; }
+
+/* day mist is warmer */
+.mist-day { transition: opacity 1.5s ease; opacity: 0; }
+.hero.day .mist-day { opacity: 1; }
+.mist-night { transition: opacity 1.5s ease; opacity: 1; }
+.hero.day .mist-night { opacity: 0; }
+
+/* ── FLOATING PETALS ── */
+.petal-layer { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.fpetal {
+  position: absolute; font-size: var(--fs,1rem); opacity: 0;
+  animation: petalFloat var(--dur,12s) ease-in-out infinite var(--delay,0s);
+  filter: blur(var(--blur,0px));
+  transition: filter 1s;
+}
+@keyframes petalFloat {
+  0%   { transform: translateY(110vh) translateX(0) rotate(0deg); opacity: 0; }
+  8%   { opacity: var(--op,.7); }
+  90%  { opacity: var(--op,.7); }
+  100% { transform: translateY(-10vh) translateX(var(--drift,40px)) rotate(var(--rot,180deg)); opacity: 0; }
+}
+
+/* ── HERO TEXT ── */
+.hero-content {
+  position: relative; z-index: 4;
+  text-align: center; padding: 0 28px;
+  display: flex; flex-direction: column; align-items: center; gap: 0;
+}
+.h-eyebrow {
+  font-size: .6rem; letter-spacing: .35em; text-transform: uppercase;
+  color: rgba(255,200,230,.38);
+  opacity: 0; transform: translateY(12px);
+  animation: riseIn .9s ease .3s forwards;
+  margin-bottom: 22px;
+  transition: color 1s;
+}
+.hero.day .h-eyebrow { color: rgba(30,80,30,.5); }
+
+.h-illustration {
+  position: relative; width: min(420px,90vw); margin-bottom: 28px;
+  opacity: 0; transform: translateY(20px) scale(.97);
+  animation: riseIn 1.1s ease .5s forwards;
+}
+.h-scene-svg { width: 100%; height: auto; display: block; }
+
+/* gradient text — night pink, day green-gold */
+.h-text-night { transition: opacity 1s; opacity: 1; }
+.h-text-day   { transition: opacity 1s; opacity: 0; }
+.hero.day .h-text-night { opacity: 0; }
+.hero.day .h-text-day   { opacity: 1; }
+
+.h-poem {
+  font-family: 'Playfair Display', serif; font-style: italic;
+  font-size: clamp(1.05rem,3vw,1.5rem);
+  line-height: 1.65; letter-spacing: .01em;
+  opacity: 0; transform: translateY(14px);
+  animation: riseIn .9s ease .9s forwards;
+  max-width: 340px;
+  color: rgba(255,230,240,.82); transition: color 1.2s;
+}
+.hero.day .h-poem { color: rgba(20,60,20,.75); }
+.h-poem em { color: #ffb3ce; transition: color 1.2s; }
+.hero.day .h-poem em { color: #3a8c3a; }
+
+.h-divider {
+  width: 36px; height: 1px; margin: 20px 0;
+  background: linear-gradient(to right,transparent,rgba(255,180,210,.5),transparent);
+  opacity: 0; animation: riseIn .8s ease 1.1s forwards;
+  transition: background 1.2s;
+}
+.hero.day .h-divider { background: linear-gradient(to right,transparent,rgba(60,140,60,.4),transparent); }
+
+.h-invite {
+  font-size: .78rem; letter-spacing: .14em; text-transform: uppercase;
+  color: rgba(255,200,220,.45);
+  opacity: 0; transform: translateY(10px);
+  animation: riseIn .8s ease 1.25s forwards;
+  transition: color 1.2s;
+}
+.hero.day .h-invite { color: rgba(20,70,20,.45); }
+
+.h-tags {
+  display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+  margin-top: 26px;
+  opacity: 0; transform: translateY(12px);
+  animation: riseIn .9s ease 1.45s forwards;
+}
+.h-tag {
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,200,220,.18);
+  border-radius: 100px; padding: 7px 18px; font-size: .78rem;
+  backdrop-filter: blur(12px); color: rgba(255,230,240,.75);
+  transition: background .35s, transform .4s cubic-bezier(0.23,1,0.32,1), border-color .35s, color 1s;
+}
+.h-tag:hover { background: rgba(255,180,210,.15); border-color: rgba(255,180,210,.4); transform: translateY(-3px); }
+.hero.day .h-tag { background: rgba(255,255,255,.35); border-color: rgba(60,140,60,.3); color: rgba(20,70,20,.85); }
+.hero.day .h-tag:hover { background: rgba(255,255,255,.55); border-color: rgba(60,140,60,.55); }
+
+.scroll-hint {
+  position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  opacity: 0; animation: riseIn 1s ease 1.8s forwards;
+}
+.scroll-hint span {
+  font-size: .58rem; letter-spacing: .22em; text-transform: uppercase;
+  color: rgba(255,200,230,.28); transition: color 1s;
+}
+.hero.day .scroll-hint span { color: rgba(20,70,20,.35); }
+.scroll-line {
+  width: 1px; height: 44px;
+  background: linear-gradient(to bottom,rgba(255,180,210,.45),transparent);
+  animation: scrollPulse 2.2s ease-in-out infinite;
+  transition: background 1s;
+}
+.hero.day .scroll-line { background: linear-gradient(to bottom,rgba(60,140,60,.5),transparent); }
+
+@keyframes scrollPulse { 0%,100%{transform:scaleY(1);opacity:.4} 50%{transform:scaleY(.5);opacity:1} }
+@keyframes riseIn { to{opacity:1;transform:translateY(0) scale(1)} }
+
+
+/* ─────────────────────────────────────
+   HOVER ZONE SECTION
+───────────────────────────────────── */
+.trail-section {
+  background: linear-gradient(180deg,#1a0828 0%,#120518 50%,#1a0828 100%);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 24px;
+  gap: 40px;
+}
+
+.trail-section-label {
+  font-size:.62rem; letter-spacing:.28em; text-transform:uppercase;
+  color:rgba(255,255,255,.3); text-align:center;
+}
+
+/* The hover box */
+.hover-zone {
+  position: relative;
+  width: min(880px, 92vw);
+  height: 520px;
+  border-radius: 28px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(255,255,255,.09);
+  overflow: hidden;          /* clips trail images inside */
+  cursor: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color .6s ease, box-shadow .6s ease;
+}
+.hover-zone:hover {
+  border-color: rgba(255,255,255,.16);
+  box-shadow: 0 0 90px rgba(27,129,238,.08), inset 0 0 60px rgba(0,0,0,.18);
+}
+
+/* "Hover Here" text */
+.hz-center-text {
+  position: absolute;
+  inset: 0; display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none; user-select: none;
+  z-index: 2;
+}
+.hz-hint {
+  font-size:.62rem; letter-spacing:.28em; text-transform:uppercase;
+  color:rgba(255,255,255,.32); margin-bottom:14px;
+  animation: breathe 4s ease-in-out infinite;
+}
+.hz-big {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.6rem,6vw,5rem);
+  font-weight:300; line-height:1.06;
+  color:rgba(255,255,255,.15); letter-spacing:-.02em; text-align:center;
+}
+.hz-big em { font-style:italic; color:rgba(255,200,215,.2); }
+
+/* cursor-pinned image (sits exactly at cursor center) */
+.cursor-img {
+  position: absolute;
+  width: 130px; height: 88px;
+  border-radius: 14px;
+  object-fit: cover;
+  pointer-events: none;
+  z-index: 200;
+  transform: translate(-50%,-50%) scale(1);
+  opacity: 0;
+  box-shadow: 0 10px 38px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14);
+  border: 1.5px solid rgba(255,255,255,.24);
+  transition: opacity .3s ease, transform .25s cubic-bezier(0.23,1,0.32,1);
+  /* left/top driven by rAF — no CSS transition on position */
+}
+
+/* variant pill (inside trail section) */
+.variant-pill {
+  display: flex; gap: 8px;
+  background: rgba(0,0,30,.35);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 100px;
+  padding: 8px 14px;
+}
+.vbtn {
+  width:34px; height:34px; border-radius:50%;
+  border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.07);
+  color:rgba(255,255,255,.55);
+  font-size:.68rem; font-weight:600;
+  cursor:pointer;
+  transition:background .3s, color .3s, transform .35s cubic-bezier(0.23,1,0.32,1);
+  display:flex; align-items:center; justify-content:center;
+}
+.vbtn:hover { background:rgba(255,255,255,.18); transform:scale(1.1); }
+.vbtn.active {
+  background:rgba(255,255,255,.9); color:#0a2a5e;
+  border-color:transparent; transform:scale(1.12);
+}
+
+@keyframes breathe { 0%,100%{opacity:.3} 50%{opacity:.8} }
+
+/* ─────────────────────────────────────
+   EXTRA SCROLL SECTIONS
+───────────────────────────────────── */
+.section-dark {
+  background:linear-gradient(180deg,#1a0828 0%,#160420 100%);
+  padding:110px 32px;
+  display:flex; flex-direction:column; align-items:center;
+}
+.section-rose {
+  background:linear-gradient(180deg,#160420 0%,#200828 50%,#160420 100%);
+  padding:110px 32px;
+  display:flex; flex-direction:column; align-items:center;
+}
+.outro {
+  background:linear-gradient(160deg,#180828,#b040a0 90%,#6010a0);
+  min-height:100vh;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding:60px 32px; position:relative; overflow:hidden;
+}
+.outro-bg {
+  position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(ellipse at 30% 40%,rgba(220,60,120,.25),transparent 60%),
+             radial-gradient(ellipse at 75% 65%,rgba(180,40,180,.2),transparent 60%);
+}
+
+.reveal {
+  opacity:0; transform:translateY(40px);
+  transition:opacity .9s ease, transform .9s cubic-bezier(0.23,1,0.32,1);
+}
+.reveal.visible { opacity:1; transform:translateY(0); }
+
+.sec-label { font-size:.65rem; letter-spacing:.28em; text-transform:uppercase; color:rgba(255,255,255,.3); text-align:center; margin-bottom:48px; }
+.sec-title {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.2rem,5vw,3.8rem); font-weight:300; line-height:1.1; color:#fff;
+  text-align:center; margin-bottom:20px; max-width:640px;
+}
+.sec-title em { font-style:italic; color:#ffccd8; }
+.sec-body { font-size:1rem; line-height:1.9; color:rgba(255,255,255,.5); font-weight:300; max-width:560px; text-align:center; margin-bottom:64px; }
+
+/* ─────────────────────────────────────
+   DAY PICKER SECTION
+───────────────────────────────────── */
+.day-pick-section { gap: 0; }
+
+/* side-by-side wrapper */
+.daypick-layout {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 36px;
+  width: 100%;
+  max-width: 900px;
+  flex-wrap: wrap;
+}
+
+.daypick-cards-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  flex: 1;
+  min-width: 280px;
+}
+
+/* ── MINI CALENDAR ── */
+.mini-cal {
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 24px;
+  padding: 20px 18px 16px;
+  width: 220px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 40px;
+  box-shadow: 0 8px 32px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.08);
+}
+
+.mini-cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.mini-cal-month {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: .95rem;
+  color: #fff;
+}
+.mini-cal-heart {
+  font-size: 1rem;
+  animation: floatIcon 3s ease-in-out infinite;
+}
+
+.mini-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.mini-cal-dow {
+  font-size: .58rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.3);
+  text-align: center;
+  padding-bottom: 6px;
+}
+.mini-cal-dow.sat { color: rgba(255,180,210,.5); }
+.mini-cal-dow.sun { color: rgba(255,180,210,.5); }
+
+.mini-cal-day {
+  font-size: .72rem;
+  color: rgba(255,255,255,.3);
+  text-align: center;
+  padding: 5px 2px 4px;
+  border-radius: 8px;
+  position: relative;
+  line-height: 1;
+  transition: background .2s, color .2s;
+}
+.mini-cal-day.empty { opacity: 0; pointer-events: none; }
+.mini-cal-day.sat { color: rgba(255,200,215,.45); }
+.mini-cal-day.sun { color: rgba(255,200,215,.45); }
+
+.mini-cal-day.highlight {
+  color: #fff;
+  background: rgba(255,180,210,.1);
+  border: 1px solid rgba(255,180,210,.2);
+  cursor: pointer;
+  font-weight: 600;
+}
+.mini-cal-day.highlight:hover {
+  background: rgba(255,180,210,.22);
+  border-color: rgba(255,180,210,.5);
+  transform: scale(1.12);
+}
+.mini-cal-day.highlight.cal-picked {
+  background: rgba(255,160,200,.35);
+  border-color: rgba(255,160,200,.8);
+  color: #fff;
+  box-shadow: 0 0 10px rgba(255,150,200,.3);
+}
+
+.cal-dot {
+  display: block;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: rgba(255,180,210,.7);
+  margin: 3px auto 0;
+}
+.mini-cal-day.cal-picked .cal-dot {
+  background: rgba(255,220,235,1);
+}
+
+.mini-cal-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255,255,255,.07);
+  font-size: .6rem;
+  color: rgba(255,255,255,.25);
+  letter-spacing: .08em;
+}
+.legend-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: rgba(255,180,210,.6);
+  flex-shrink: 0;
+}
+
+
+/* month tab bar */
+.mini-cal-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 14px;
+  background: rgba(255,255,255,.04);
+  border-radius: 12px;
+  padding: 4px;
+}
+.cal-tab {
+  flex: 1;
+  padding: 5px 0;
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: rgba(255,255,255,.35);
+  cursor: pointer;
+  transition: background .25s, color .25s;
+}
+.cal-tab:hover { color: rgba(255,255,255,.7); }
+.cal-tab.active {
+  background: rgba(255,180,210,.2);
+  color: rgba(255,210,230,1);
+  border: 1px solid rgba(255,180,210,.3);
+}
+
+/* day-of-week row (separate from grid so it doesn't get cleared) */
+.mini-cal-dow-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  margin-bottom: 0;
+}
+
+/* month block in the cards column */
+.month-block { width: 100%; }
+.month-block.hidden { display: none; }
+.month-block-title {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: rgba(255,255,255,.35);
+  text-align: center;
+  margin-top: 28px;
+  margin-bottom: -8px;
+}
+
+/* weekend group */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-top: 36px;
+  width: 100%;
+}
+
+.weekend-label {
+  font-size: .6rem;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.25);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(480px, 90vw);
+  justify-content: center;
+}
+.weekend-label::before,
+.weekend-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(255,255,255,.08);
+}
+
+
+.day-cards {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.day-or {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 1.1rem;
+  color: rgba(255,255,255,.28);
+  padding: 0 24px;
+  padding-bottom: 20px;
+}
+
+.day-card {
+  cursor: pointer;
+  border-radius: 28px;
+  background: rgba(255,255,255,.05);
+  border: 1.5px solid rgba(255,255,255,.1);
+  width: 200px;
+  transition: transform .4s cubic-bezier(0.23,1,0.32,1),
+              border-color .35s, background .35s, box-shadow .35s;
+  position: relative;
+  overflow: hidden;
+}
+.day-card::before {
+  content: '';
+  position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255,255,255,.08) 0%, transparent 60%);
+  pointer-events: none;
+}
+.day-card:hover {
+  transform: translateY(-8px) scale(1.03);
+  border-color: rgba(255,200,215,.45);
+  background: rgba(255,200,215,.07);
+  box-shadow: 0 20px 50px rgba(0,0,0,.35), 0 0 0 1px rgba(255,180,210,.12);
+}
+.day-card.picked {
+  border-color: rgba(255,180,210,.7);
+  background: rgba(255,180,210,.1);
+  box-shadow: 0 0 0 2px rgba(255,180,210,.3), 0 16px 44px rgba(0,0,0,.3);
+  transform: scale(1.04);
+}
+.day-card.faded {
+  opacity: .3;
+  transform: scale(.96);
+  pointer-events: none;
+}
+
+.day-card-inner {
+  padding: 32px 24px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.day-name {
+  font-size: .62rem;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.38);
+  margin-bottom: 2px;
+}
+.day-date {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  font-weight: 300;
+  color: #fff;
+  margin-bottom: 10px;
+}
+.day-weather-icon {
+  font-size: 2.8rem;
+  line-height: 1;
+  margin-bottom: 4px;
+  filter: drop-shadow(0 2px 8px rgba(0,0,0,.4));
+  animation: floatIcon 4s ease-in-out infinite;
+}
+.day-temp {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 300;
+  color: #fff;
+  line-height: 1;
+}
+.day-condition {
+  font-size: .78rem;
+  color: rgba(255,255,255,.45);
+  margin-bottom: 8px;
+}
+.day-rain-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255,255,255,.07);
+  border-radius: 100px;
+  padding: 4px 12px;
+  font-size: .72rem;
+  color: rgba(255,255,255,.5);
+}
+.day-rain-icon { font-size: .8rem; }
+.day-pick-label {
+  margin-top: 14px;
+  font-size: .65rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: rgba(255,180,210,.45);
+  transition: color .3s;
+}
+.day-card:hover .day-pick-label { color: rgba(255,180,210,.9); }
+.day-card.picked .day-pick-label { color: rgba(255,180,210,.9); }
+
+/* chosen confirmation box */
+.day-chosen {
+  max-width: 480px;
+  width: 100%;
+  margin-top: 40px;
+  opacity: 0;
+  transform: translateY(20px);
+  pointer-events: none;
+  transition: opacity .55s ease, transform .55s cubic-bezier(0.23,1,0.32,1);
+}
+.day-chosen.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: all;
+}
+.day-chosen-inner {
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,180,210,.22);
+  border-radius: 24px;
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.day-chosen-check {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: rgba(255,180,210,.18);
+  border: 1.5px solid rgba(255,180,210,.45);
+  color: rgba(255,200,215,.9);
+  font-size: 1.2rem;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 4px;
+  animation: checkPop .5s cubic-bezier(0.23,1,0.32,1) both;
+}
+@keyframes checkPop {
+  0%   { transform: scale(0); opacity: 0; }
+  70%  { transform: scale(1.2); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.day-chosen-text {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 1.25rem;
+  color: #fff;
+}
+.day-weather-note {
+  font-size: .85rem;
+  color: rgba(255,255,255,.5);
+  line-height: 1.7;
+}
+.day-outfit-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: rgba(255,220,180,.07);
+  border: 1px solid rgba(255,200,150,.15);
+  border-radius: 16px;
+  padding: 14px 18px;
+  font-size: .84rem;
+  color: rgba(255,230,200,.75);
+  text-align: left;
+  line-height: 1.65;
+  margin-top: 4px;
+}
+.outfit-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 1px; }
+.day-undo {
+  margin-top: 6px;
+  background: none; border: none;
+  font-size: .72rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.22);
+  cursor: pointer;
+  transition: color .3s;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.day-undo:hover { color: rgba(255,255,255,.55); }
+
+.day-confirm-btn {
+  margin-top: 18px;
+  padding: 14px 36px;
+  background: linear-gradient(135deg, #ff6eb0, #c084fc);
+  border: none;
+  border-radius: 100px;
+  color: #fff;
+  font-size: .88rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  cursor: pointer;
+  box-shadow: 0 6px 28px rgba(255,100,180,.35);
+  transition: transform .35s cubic-bezier(0.23,1,0.32,1), box-shadow .35s, opacity .3s;
+}
+.day-confirm-btn:hover {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 12px 36px rgba(255,100,180,.5);
+}
+.day-confirm-btn:active { transform: scale(.97); }
+.day-confirm-btn.sent {
+  background: linear-gradient(135deg, #ff6eb0, #c040e8);
+  box-shadow: 0 6px 28px rgba(60,220,130,.35);
+  pointer-events: none;
+}
+
+/* timeline */
+.timeline { max-width:520px; width:100%; display:flex; flex-direction:column; }
+.tl-item {
+  display:flex; gap:22px; align-items:flex-start; padding-bottom:38px;
+  opacity:0; transform:translateX(-28px);
+  transition:opacity .8s ease, transform .8s cubic-bezier(0.23,1,0.32,1);
+}
+.tl-item.visible { opacity:1; transform:translateX(0); }
+.tl-dot { flex-shrink:0; width:44px; height:44px; border-radius:14px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); display:flex; align-items:center; justify-content:center; font-size:1.3rem; backdrop-filter:blur(10px); }
+.tl-title { font-family:'Playfair Display',serif; font-size:1.15rem; color:#fff; margin-bottom:6px; }
+.tl-sub { font-size:.85rem; color:rgba(255,255,255,.44); line-height:1.65; font-weight:300; }
+
+/* ─────────────────────────────────────
+   CORNER MUSIC PLAYER
+───────────────────────────────────── */
+#cornerPlayer {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  z-index: 8000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none; /* children handle events */
+}
+
+/* ── pill (collapsed state) ── */
+.cp-pill {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(10,6,28,.82);
+  backdrop-filter: blur(28px) saturate(1.6);
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 100px;
+  padding: 8px 14px 8px 8px;
+  cursor: pointer;
+  pointer-events: all;
+  box-shadow: 0 8px 32px rgba(0,0,0,.45), 0 2px 8px rgba(255,100,180,.1);
+  transition: transform .35s cubic-bezier(0.23,1,0.32,1), box-shadow .35s, border-color .3s;
+  user-select: none;
+}
+.cp-pill:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 40px rgba(0,0,0,.5), 0 4px 16px rgba(255,100,180,.18);
+  border-color: rgba(255,180,210,.3);
+}
+
+.cp-thumb {
+  width: 34px; height: 34px; border-radius: 50%;
+  overflow: hidden; flex-shrink: 0; position: relative;
+}
+.cp-thumb svg { width: 100%; height: 100%; display: block; }
+
+.cp-pill-info { display: flex; flex-direction: column; line-height: 1.2; }
+.cp-pill-name   { font-size: .75rem; font-weight: 600; color: rgba(255,255,255,.9); }
+.cp-pill-artist { font-size: .62rem; color: rgba(255,255,255,.38); margin-top: 1px; }
+
+/* mini waveform in pill */
+.cp-pill-wave {
+  display: flex; align-items: flex-end; gap: 1.5px; height: 16px; margin-left: 2px;
+}
+.cp-pill-bar {
+  width: 2.5px; border-radius: 2px;
+  background: linear-gradient(to top, #ff6eb0, #c084fc);
+  animation: waveAnim var(--spd,.6s) ease-in-out infinite alternate var(--dl,0s);
+  height: var(--h,8px);
+}
+@keyframes waveAnim {
+  from { transform: scaleY(.35); opacity: .5; }
+  to   { transform: scaleY(1);   opacity: 1; }
+}
+.cp-pill-wave.paused .cp-pill-bar { animation-play-state: paused; }
+
+/* ── expanded card ── */
+.cp-card {
+  background: rgba(10,6,28,.9);
+  backdrop-filter: blur(36px) saturate(1.8);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 22px;
+  padding: 18px;
+  width: 280px;
+  pointer-events: all;
+  box-shadow: 0 20px 60px rgba(0,0,0,.55), 0 4px 16px rgba(255,100,180,.12);
+  transform: translateY(12px) scale(.95);
+  opacity: 0;
+  transition: transform .4s cubic-bezier(0.23,1,0.32,1), opacity .3s ease;
+  pointer-events: none;
+}
+.cp-card.open {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+  pointer-events: all;
+}
+
+.cp-card-top {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+}
+.cp-card-art {
+  width: 52px; height: 52px; border-radius: 12px;
+  overflow: hidden; flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(0,0,0,.4);
+}
+.cp-card-art svg { width: 100%; height: 100%; display: block; }
+.cp-card-info { flex: 1; min-width: 0; }
+.cp-card-name   { font-size: .88rem; font-weight: 600; color: #fff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-card-artist { font-size: .72rem; color: rgba(255,255,255,.4); margin-top: 2px; }
+.cp-card-close {
+  width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12);
+  color: rgba(255,255,255,.35); font-size: .65rem;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: background .25s, color .25s;
+}
+.cp-card-close:hover { background: rgba(255,255,255,.18); color: #fff; }
+
+/* progress */
+.cp-prog-bar {
+  width: 100%; height: 3px; border-radius: 100px;
+  background: rgba(255,255,255,.1); cursor: pointer; margin-bottom: 6px;
+}
+.cp-prog-fill {
+  height: 100%; border-radius: 100px; width: 0%;
+  background: linear-gradient(to right, #ff6eb0, #c084fc);
+  transition: width .5s linear;
+  position: relative;
+}
+.cp-prog-fill::after {
+  content: '';
+  position: absolute; right: -5px; top: 50%;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: #fff; transform: translateY(-50%);
+  box-shadow: 0 0 6px rgba(255,180,220,.8);
+  opacity: 0; transition: opacity .2s;
+}
+.cp-prog-bar:hover .cp-prog-fill::after { opacity: 1; }
+.cp-times {
+  display: flex; justify-content: space-between;
+  font-size: .58rem; color: rgba(255,255,255,.25); margin-bottom: 14px;
+}
+
+/* controls row */
+.cp-controls {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.cp-btn {
+  background: none; border: none; cursor: pointer;
+  color: rgba(255,255,255,.38); font-size: 1rem;
+  transition: color .25s, transform .3s cubic-bezier(0.23,1,0.32,1);
+  display: flex; align-items: center; padding: 4px;
+}
+.cp-btn:hover { color: rgba(255,255,255,.85); transform: scale(1.18); }
+.cp-btn.active { color: #ff9ec0; }
+.cp-play {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: #fff; border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .95rem; color: #1a0828;
+  box-shadow: 0 4px 16px rgba(255,150,200,.3);
+  transition: transform .3s cubic-bezier(0.23,1,0.32,1), box-shadow .3s;
+}
+.cp-play:hover { transform: scale(1.1); box-shadow: 0 6px 22px rgba(255,150,200,.5); }
+.cp-play.playing { background: linear-gradient(135deg, #ff6eb0, #c084fc); color: #fff; }
+
+/* Spotify link */
+.cp-spotify {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  background: rgba(30,215,96,.12); border: 1px solid rgba(30,215,96,.25);
+  border-radius: 100px; padding: 8px 14px;
+  text-decoration: none; color: rgba(30,215,96,.9);
+  font-size: .72rem; letter-spacing: .05em;
+  transition: background .3s, border-color .3s, transform .3s cubic-bezier(0.23,1,0.32,1);
+}
+.cp-spotify:hover {
+  background: rgba(30,215,96,.22); border-color: rgba(30,215,96,.5);
+  transform: translateY(-1px);
+}
+.cp-spotify svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+
+/* ── WIN LOCKET ── */
+.win-locket-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+.win-locket-title{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(1.2rem,4vw,1.7rem);color:#fff;text-align:center}
+.win-locket-sub{font-size:.82rem;color:rgba(255,255,255,.45);text-align:center;max-width:240px;line-height:1.6}
+.win-locket{width:90px;height:90px;cursor:pointer;user-select:none;animation:locketFloat 3.2s ease-in-out infinite,locketGlow 2.4s ease-in-out infinite;transition:transform .3s cubic-bezier(0.23,1,0.32,1)}
+.win-locket:hover{transform:scale(1.1) rotate(-5deg)}
+.win-locket:active{transform:scale(.93)}
+@keyframes locketFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes locketGlow{0%,100%{filter:drop-shadow(0 0 14px rgba(255,200,80,.45))}50%{filter:drop-shadow(0 0 34px rgba(255,220,100,.95)) drop-shadow(0 0 64px rgba(255,160,40,.4))}}
+.win-locket-hint{font-size:.67rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,200,140,.5);animation:breathe 2.6s ease-in-out infinite}
+.summit-overlay{position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;background:rgba(4,2,16,0);pointer-events:none;opacity:0;transition:opacity .5s ease,background .7s ease}
+.summit-overlay.open{opacity:1;pointer-events:all;background:rgba(4,2,16,.92)}
+.summit-modal{position:relative;width:min(540px,96vw);background:rgba(8,4,24,.97);border:1px solid rgba(255,200,120,.18);border-radius:28px;overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,200,120,.12);transform:scale(.87) translateY(36px);opacity:0;transition:transform .6s cubic-bezier(0.23,1,0.32,1),opacity .45s ease}
+.summit-overlay.open .summit-modal{transform:scale(1) translateY(0);opacity:1}
+.summit-close{position:absolute;top:14px;right:16px;z-index:10;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.38);font-size:.8rem;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .25s,color .25s,transform .4s cubic-bezier(0.23,1,0.32,1)}
+.summit-close:hover{background:rgba(255,255,255,.2);color:#fff;transform:rotate(90deg)}
+.summit-scene-wrap{position:relative;width:100%;height:230px;overflow:hidden}
+#summitCanvas{width:100%;height:100%;display:block}
+.summit-content{padding:20px 28px 28px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.summit-title{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(1.2rem,4vw,1.7rem);color:#fff;line-height:1.25}
+.summit-title em{color:#ffd080}
+.summit-body{font-size:.87rem;line-height:1.88;color:rgba(255,255,255,.55);max-width:370px}
+.summit-body em{color:rgba(255,210,140,.85);font-style:italic}
+.summit-sig{font-size:.73rem;color:rgba(255,180,90,.4);letter-spacing:.05em}
+.summit-cta{margin-top:4px;padding:12px 30px;background:linear-gradient(135deg,#ff6eb0,#c040e8);border:none;border-radius:100px;color:#fff;font-size:.86rem;font-weight:600;cursor:pointer;box-shadow:0 6px 22px rgba(255,100,180,.3);transition:transform .3s cubic-bezier(0.23,1,0.32,1),box-shadow .3s}
+.summit-cta:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 10px 30px rgba(255,100,180,.5)}
+/* outro */
+.outro-big {
+  font-family:'Playfair Display',serif; font-size:clamp(3rem,10vw,8rem); font-weight:300;
+  line-height:1; color:#fff; position:relative; z-index:1;
+}
+.outro-big em { font-style:italic; color:#ffccd8; }
+.outro-sub {
+  font-family:'Playfair Display',serif; font-style:italic;
+  font-size:clamp(1rem,2.5vw,1.4rem); color:rgba(255,230,237,.62);
+  margin-top:22px; position:relative; z-index:1;
+}
+.cta-btn {
+  margin-top:44px; padding:16px 48px;
+  background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.26);
+  border-radius:100px; font-size:1rem; color:#fff; letter-spacing:.06em;
+  cursor:pointer; backdrop-filter:blur(12px); position:relative; z-index:1;
+  transition:background .5s, transform .5s cubic-bezier(0.23,1,0.32,1), box-shadow .5s;
+}
+.cta-btn:hover { background:rgba(255,255,255,.2); transform:translateY(-4px); box-shadow:0 12px 40px rgba(255,255,255,.12); }
+
+/* ─────────────────────────────────────
+   REASONS SECTION — ARROW CARDS
+───────────────────────────────────── */
+
+#confettiCanvas {
+  position: fixed; inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ── BOUQUET CHOOSER ── */
+.bouquet-overlay {
+  position: fixed; inset: 0;
+  background: rgba(4,10,42,.65);
+  backdrop-filter: blur(24px);
+  z-index: 9200;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity .4s ease;
+}
+.bouquet-overlay.open { opacity: 1; pointer-events: all; }
+.bouquet-modal {
+  background: rgba(10,6,30,.94);
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 32px;
+  padding: 38px 32px 32px;
+  max-width: 560px; width: 94%;
+  position: relative;
+  box-shadow: 0 30px 100px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.1);
+  transform: scale(.93) translateY(28px); opacity: 0;
+  transition: transform .55s cubic-bezier(0.23,1,0.32,1), opacity .4s ease;
+  text-align: center;
+}
+.bouquet-overlay.open .bouquet-modal { transform: scale(1) translateY(0); opacity: 1; }
+.bouquet-close {
+  position: absolute; top: 14px; right: 16px;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15);
+  color: rgba(255,255,255,.45); font-size: .85rem; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .3s, transform .4s cubic-bezier(0.23,1,0.32,1), color .3s;
+}
+.bouquet-close:hover { background: rgba(255,255,255,.2); transform: rotate(90deg); color: #fff; }
+.bouquet-heading {
+  font-family: 'Playfair Display', serif; font-style: italic;
+  font-size: 1.35rem; color: #fff; margin-bottom: 5px;
+}
+.bouquet-sub {
+  font-size: .72rem; color: rgba(255,255,255,.35);
+  letter-spacing: .13em; text-transform: uppercase; margin-bottom: 26px;
+}
+.bouquet-grid {
+  display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 22px;
+}
+.bouquet-card {
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  cursor: pointer; padding: 14px 10px 11px;
+  border-radius: 20px; border: 1.5px solid rgba(255,255,255,.09);
+  background: rgba(255,255,255,.04); width: 90px;
+  transition: transform .35s cubic-bezier(0.23,1,0.32,1), border-color .3s, background .3s, box-shadow .3s;
+  user-select: none;
+}
+.bouquet-card:hover {
+  transform: translateY(-7px) scale(1.05);
+  border-color: rgba(255,200,220,.45); background: rgba(255,180,210,.08);
+  box-shadow: 0 14px 32px rgba(255,100,160,.15);
+}
+.bouquet-card.chosen {
+  border-color: rgba(255,180,210,.85); background: rgba(255,180,210,.14);
+  box-shadow: 0 0 0 2px rgba(255,180,210,.3), 0 14px 36px rgba(255,100,160,.22);
+  transform: translateY(-5px) scale(1.07);
+}
+.bouquet-svg-wrap { width: 60px; height: 70px; }
+.bouquet-svg-wrap svg { width: 100%; height: 100%; }
+.bouquet-name {
+  font-size: .6rem; letter-spacing: .09em; text-transform: uppercase;
+  color: rgba(255,255,255,.38); text-align: center; line-height: 1.4;
+  transition: color .3s;
+}
+.bouquet-card:hover .bouquet-name,
+.bouquet-card.chosen .bouquet-name { color: rgba(255,210,225,.85); }
+.bouquet-confirm {
+  background: rgba(255,180,210,.13); border: 1px solid rgba(255,180,210,.35);
+  border-radius: 100px; padding: 10px 28px;
+  color: rgba(255,220,235,.85); font-size: .82rem; cursor: pointer;
+  letter-spacing: .06em;
+  opacity: .38; pointer-events: none;
+  transition: background .3s, transform .3s, opacity .3s;
+}
+.bouquet-confirm.ready { opacity: 1; pointer-events: all; }
+.bouquet-confirm.ready:hover { background: rgba(255,180,210,.28); transform: scale(1.04); }
+
+/* inside the letter modal */
+.bouquet-reveal {
+  margin-top: 18px; display: none; flex-direction: column; align-items: center; gap: 6px;
+  animation: riseIn .6s ease both;
+}
+.bouquet-reveal.visible { display: flex; }
+.bouquet-reveal-svg { width: 82px; height: 96px; }
+.bouquet-reveal-svg svg { width: 100%; height: 100%; }
+.bouquet-reveal-note {
+  font-size: .78rem; color: rgba(255,200,215,.62); font-style: italic;
+  max-width: 280px; text-align: center; line-height: 1.65;
+}
+.modal-bouquet-btn {
+  margin-top: 14px; display: none;
+  background: rgba(255,180,210,.1); border: 1px solid rgba(255,180,210,.22);
+  border-radius: 100px; padding: 8px 20px;
+  color: rgba(255,220,235,.75); font-size: .74rem; cursor: pointer;
+  transition: background .3s, transform .3s; letter-spacing: .06em;
+}
+.modal-bouquet-btn:hover { background: rgba(255,180,210,.22); transform: scale(1.04); }
+
+/* modal */
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(4,12,50,.48);
+  backdrop-filter:blur(20px); z-index:9000;
+  display:flex; align-items:center; justify-content:center;
+  opacity:0; pointer-events:none; transition:opacity .5s ease;
+}
+.modal-overlay.open { opacity:1; pointer-events:all; }
+.modal {
+  background:rgba(255,255,255,.11); backdrop-filter:blur(32px) saturate(1.6);
+  border:1px solid rgba(255,255,255,.24); border-radius:36px;
+  padding:50px 44px; max-width:380px; width:90%;
+  text-align:center; color:#fff; position:relative;
+  box-shadow:0 24px 80px rgba(4,16,80,.38), inset 0 1px 0 rgba(255,255,255,.2);
+  transform:translateY(30px) scale(.96);
+  transition:transform .65s cubic-bezier(0.23,1,0.32,1), opacity .5s ease; opacity:0;
+}
+.modal::before {
+  content:''; position:absolute; inset:0; border-radius:inherit;
+  background:linear-gradient(128deg,rgba(255,255,255,.14) 0%,transparent 55%);
+  pointer-events:none;
+}
+.modal-overlay.open .modal { transform:translateY(0) scale(1); opacity:1; }
+.modal-close {
+  position:absolute; top:16px; right:18px;
+  background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.18);
+  border-radius:50%; width:30px; height:30px; font-size:.85rem; cursor:pointer;
+  color:rgba(255,255,255,.55); display:flex; align-items:center; justify-content:center;
+  transition:background .35s, transform .5s cubic-bezier(0.23,1,0.32,1), color .3s;
+}
+.modal-close:hover { background:rgba(255,255,255,.22); transform:rotate(90deg); color:#fff; }
+.modal-icon { font-size:2.6rem; margin-bottom:14px; display:block; animation:floatIcon 3.5s ease-in-out infinite; }
+@keyframes floatIcon { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+.modal-title { font-family:'Playfair Display',serif; font-style:italic; font-size:1.5rem; margin-bottom:14px; }
+.modal-body { font-size:.9rem; line-height:1.9; color:rgba(255,255,255,.72); position:relative; z-index:1; }
+.modal-sig { margin-top:18px; font-size:.76rem; color:rgba(255,195,210,.65); font-weight:500; }
+
+/* ─────────────────────────────────────
+   COUNTDOWN TIMER
+───────────────────────────────────── */
+.countdown-wrap {
+  width: 100%;
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.countdown-label {
+  font-size: .6rem;
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  color: rgba(255,180,210,.5);
+}
+
+.countdown-units {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.cd-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.cd-box {
+  min-width: 54px;
+  padding: 10px 6px 8px;
+  background: rgba(255,180,210,.08);
+  border: 1px solid rgba(255,180,210,.2);
+  border-radius: 14px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .4s, background .4s;
+}
+.cd-box::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,.06) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.cd-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.75rem;
+  font-weight: 300;
+  line-height: 1;
+  color: #fff;
+  letter-spacing: -.02em;
+  transition: transform .25s cubic-bezier(0.23,1,0.32,1), opacity .2s;
+}
+.cd-num.flip {
+  transform: translateY(-6px) scale(.94);
+  opacity: 0;
+}
+
+.cd-lbl {
+  font-size: .52rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(255,180,210,.45);
+}
+
+.cd-sep {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+  color: rgba(255,180,210,.3);
+  padding-bottom: 18px;
+  line-height: 1;
+  user-select: none;
+}
+
+/* pulse glow when a digit changes */
+@keyframes cdPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(255,160,200,.4); }
+  60%  { box-shadow: 0 0 0 8px rgba(255,160,200,0); }
+  100% { box-shadow: none; }
+}
+.cd-box.pulse { animation: cdPulse .55s ease forwards; }
+
+/* "it's today!" state */
+.cd-today {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 1.1rem;
+  color: rgba(255,200,220,.9);
+  text-align: center;
+  animation: breathe 3s ease-in-out infinite;
+  display: none;
+}
+
+
+/* ─────────────────────────────────────
+   ICON CLOUD SECTION
+───────────────────────────────────── */
+.cloud-section {
+  background: linear-gradient(180deg,#160420 0%,#0e0318 50%,#160420 100%);
+  padding: 110px 32px 130px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 56px;
+  overflow: hidden;
+}
+
+/* ── TAG CLOUD SPHERE ── */
+#tagCloudContainer {
+  position: relative;
+  width: min(480px, 88vw);
+  height: min(480px, 88vw);
+  cursor: grab;
+}
+#tagCloudContainer:active { cursor: grabbing; }
+
+/* Items injected by TagCloud engine */
+#tagCloudContainer .tc-item {
+  position: absolute;
+  top: 50%; left: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center center;
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 0.1s linear;
+  will-change: transform, opacity;
+}
+#tagCloudContainer .tc-item img {
+  width: 44px; height: 44px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 2px 8px rgba(0,0,0,.55));
+  transition: transform .3s cubic-bezier(0.23,1,0.32,1), filter .3s;
+  pointer-events: none;
+}
+#tagCloudContainer .tc-item:hover img {
+  transform: scale(1.35);
+  filter: drop-shadow(0 0 14px rgba(255,255,255,.3)) drop-shadow(0 2px 8px rgba(0,0,0,.7));
+}
+
+/* ── SWEET MESSAGE PANEL ── */
+.sweet-overlay {
+  position: fixed; inset: 0;
+  background: rgba(4,8,38,.62);
+  backdrop-filter: blur(24px);
+  z-index: 99999;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity .4s ease;
+}
+.sweet-overlay.open { opacity: 1; pointer-events: all; }
+
+.sweet-panel {
+  background: rgba(8,14,52,.94);
+  backdrop-filter: blur(40px) saturate(1.6);
+  border: 1px solid rgba(255,180,210,.2);
+  border-radius: 36px;
+  padding: 52px 44px 44px;
+  max-width: 400px; width: 92%;
+  text-align: center; color: #fff;
+  position: relative;
+  box-shadow: 0 32px 100px rgba(2,6,50,.65), inset 0 1px 0 rgba(255,255,255,.1);
+  transform: scale(.88) translateY(28px);
+  opacity: 0;
+  transition: transform .55s cubic-bezier(0.23,1,0.32,1), opacity .4s ease;
+}
+.sweet-panel::before {
+  content:''; position:absolute; inset:0; border-radius:inherit;
+  background: linear-gradient(140deg, rgba(255,255,255,.07) 0%, transparent 55%);
+  pointer-events:none;
+}
+.sweet-overlay.open .sweet-panel {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+.sweet-close {
+  position: absolute; top: 16px; right: 18px;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
+  color: rgba(255,255,255,.45); font-size: .85rem; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .3s, transform .45s cubic-bezier(0.23,1,0.32,1), color .3s;
+}
+.sweet-close:hover { background: rgba(255,255,255,.2); transform: rotate(90deg); color:#fff; }
+.sweet-icon-wrap {
+  width: 52px; height: 52px;
+  margin: 0 auto 16px;
+  display: flex; align-items: center; justify-content: center;
+  animation: floatIcon 3.2s ease-in-out infinite;
+}
+.sweet-icon-wrap img { width: 100%; height: 100%; object-fit: contain; }
+.sweet-tag {
+  font-size: .58rem; letter-spacing: .28em; text-transform: uppercase;
+  color: rgba(255,180,210,.45); margin-bottom: 14px;
+}
+.sweet-title {
+  font-family: 'Playfair Display', serif; font-style: italic;
+  font-size: 1.45rem; color: #fff; margin-bottom: 16px; line-height: 1.22;
+}
+.sweet-body { font-size: .9rem; line-height: 1.92; color: rgba(255,255,255,.68); }
+.sweet-sig { margin-top: 22px; font-size: .73rem; font-style: italic; color: rgba(255,200,215,.55); }
+.sweet-nav {
+  display: flex; justify-content: center; align-items: center;
+  gap: 14px; margin-top: 28px;
+}
+.sweet-nav-btn {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14);
+  color: rgba(255,255,255,.55); cursor: pointer; font-size: .9rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .3s, transform .35s cubic-bezier(0.23,1,0.32,1), color .3s;
+}
+.sweet-nav-btn:hover { background: rgba(255,255,255,.18); color: #fff; transform: scale(1.1); }
+.sweet-nav-btn:disabled { opacity: .2; cursor: default; transform: none; }
+.sweet-dots { display: flex; gap: 6px; align-items: center; }
+.sweet-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: rgba(255,255,255,.2);
+  transition: background .3s, transform .3s;
+}
+.sweet-dot.active { background: rgba(255,180,210,.85); transform: scale(1.4); }
+
+
+/* ═══════════════════════════════════════
+   MOBILE RESPONSIVE — max-width: 768px
+═══════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* ── HERO ── */
+  .dn-toggle {
+    top: 16px; right: 16px;
+    padding: 6px 12px 6px 8px;
+  }
+
+  .h-illustration { width: min(320px, 85vw); margin-bottom: 20px; }
+
+  .h-poem { font-size: clamp(.95rem, 4vw, 1.2rem); max-width: 290px; }
+
+  .h-tags { gap: 8px; margin-top: 18px; }
+  .h-tag  { padding: 6px 14px; font-size: .72rem; }
+
+  .scroll-hint { bottom: 20px; }
+
+  /* ── TRAIL / HOVER ZONE ── */
+  .trail-section { padding: 60px 16px; gap: 28px; }
+  .trail-section-label { font-size: .58rem; }
+
+  .hover-zone {
+    height: 380px;
+    border-radius: 20px;
+    /* On touch devices use finger-drag instead of hover cursor */
+    cursor: crosshair;
+  }
+
+  .hz-big { font-size: clamp(2rem, 8vw, 3rem); }
+  .hz-hint { font-size: .56rem; margin-bottom: 10px; }
+
+  /* cursor image smaller on mobile */
+  .cursor-img { width: 90px; height: 60px; border-radius: 10px; }
+
+  /* touch hint replaces hover hint text */
+  .hz-hint-touch { display: block !important; }
+  .hz-hint-mouse  { display: none !important; }
+
+  .variant-pill { padding: 6px 10px; gap: 6px; }
+  .vbtn { width: 30px; height: 30px; font-size: .62rem; }
+
+  /* ── SECTIONS ── */
+  .section-dark, .section-rose { padding: 70px 20px; }
+  .sec-title { font-size: clamp(1.8rem, 6vw, 2.8rem); margin-bottom: 14px; }
+  .sec-body  { font-size: .9rem; margin-bottom: 44px; }
+  .sec-label { margin-bottom: 32px; }
+
+  /* ── DAY PICKER ── */
+  .daypick-layout {
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .mini-cal {
+    width: 100%;
+    max-width: 340px;
+    position: static; /* remove sticky on mobile */
+  }
+
+  .daypick-cards-col { min-width: 0; width: 100%; max-width: 340px; }
+
+  /* ── TIMELINE ── */
+  .timeline { max-width: 100%; }
+  .tl-item  { gap: 14px; padding-bottom: 28px; }
+  .tl-dot   { width: 38px; height: 38px; font-size: 1.1rem; border-radius: 11px; }
+  .tl-title { font-size: 1rem; }
+  .tl-sub   { font-size: .8rem; }
+
+  /* ── ICON CLOUD ── */
+  .cloud-section { padding: 70px 16px 90px; gap: 36px; }
+  #tagCloudContainer {
+    width: min(340px, 90vw);
+    height: min(340px, 90vw);
+  }
+  #tagCloudContainer .tc-item img { width: 36px; height: 36px; }
+
+  /* ── SWEET PANEL ── */
+  .sweet-panel {
+    padding: 40px 24px 32px;
+    border-radius: 28px;
+    max-width: 92vw;
+  }
+  .sweet-title { font-size: 1.2rem; }
+  .sweet-body  { font-size: .85rem; }
+
+  /* ── OUTRO ── */
+  .outro { padding: 60px 20px; min-height: 90vh; }
+  .outro-big { font-size: clamp(2.4rem, 11vw, 5rem); }
+  .outro-sub { font-size: clamp(.85rem, 3.5vw, 1.1rem); }
+  .cta-btn   { padding: 14px 32px; font-size: .85rem; }
+
+  /* ── MODAL / LETTER ── */
+  .modal {
+    padding: 36px 22px 28px;
+    border-radius: 28px;
+    max-width: 92vw;
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+  .modal-title { font-size: 1.3rem; }
+  .modal-body  { font-size: .88rem; }
+
+  /* ── BOUQUET OVERLAY ── */
+  .bouquet-modal {
+    padding: 32px 18px 24px;
+    border-radius: 28px;
+    max-width: 92vw;
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+  .bouquet-grid { gap: 8px; }
+  .bouquet-card { width: 78px; padding: 11px 7px 9px; }
+  .bouquet-svg-wrap { width: 50px; height: 58px; }
+
+  /* ── CORNER MUSIC PLAYER ── */
+  #cornerPlayer {
+    bottom: 14px;
+    right: 14px;
+    gap: 8px;
+  }
+
+  .cp-pill {
+    padding: 7px 12px 7px 9px;
+    gap: 8px;
+    max-width: calc(100vw - 28px);
+  }
+  .cp-thumb { width: 30px; height: 30px; border-radius: 7px; }
+  .cp-pill-name   { font-size: .7rem; }
+  .cp-pill-artist { font-size: .58rem; }
+
+  .cp-card {
+    width: min(320px, calc(100vw - 28px));
+    padding: 16px 14px 14px;
+    border-radius: 20px;
+  }
+
+  .day-confirm-btn { padding: 12px 28px; font-size: .82rem; margin-top: 14px; }
+  .cd-box { min-width: 46px; padding: 8px 4px 6px; }
+  .cd-num { font-size: 1.5rem; }
+  .countdown-units { gap: 4px; }
+}
+
+/* ─────────────────────────────────────
+   HIKING GAME SECTION
+───────────────────────────────────── */
+.game-section {
+  background: linear-gradient(180deg, #1a0828 0%, #220a30 50%, #1a0828 100%);
+  padding: 110px 32px 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+}
+.game-shell {
+  position: relative;
+  width: min(720px, 96vw);
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.1);
+  box-shadow: 0 24px 80px rgba(0,0,0,.5);
+  background: #180a28;
+}
+.game-hud {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 18px;
+  background: rgba(0,0,0,.45);
+  border-bottom: 1px solid rgba(255,255,255,.07);
+  font-size: .82rem; color: rgba(255,255,255,.8); letter-spacing: .04em;
+}
+.game-hud-item { display: flex; align-items: center; gap: 5px; }
+#gameCanvas {
+  display: block; width: 100%; height: 320px;
+  image-rendering: pixelated;
+}
+.game-overlay {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(20,4,32,.88);
+  backdrop-filter: blur(12px);
+  transition: opacity .5s ease;
+  z-index: 20;
+}
+.game-overlay.hidden { opacity: 0; pointer-events: none; }
+.game-overlay-inner {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 14px; text-align: center; padding: 0 28px;
+}
+.game-over-icon  { font-size: 3rem; animation: floatIcon 3s ease-in-out infinite; }
+.game-over-title { font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(1.4rem,4vw,2.2rem); color: #fff; }
+.game-over-sub   { font-size: .88rem; color: rgba(255,255,255,.55); max-width: 320px; line-height: 1.6; }
+.game-start-btn {
+  margin-top: 8px; padding: 13px 34px;
+  background: linear-gradient(135deg, #ff6eb0, #c040e8);
+  border: none; border-radius: 100px;
+  color: #fff; font-size: .9rem; font-weight: 600; cursor: pointer;
+  box-shadow: 0 6px 24px rgba(255,100,180,.35);
+  transition: transform .3s cubic-bezier(0.23,1,0.32,1), box-shadow .3s;
+}
+.game-start-btn:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 10px 30px rgba(255,100,180,.5); }
+.game-controls-hint {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 8px 18px;
+  background: rgba(0,0,0,.3); border-top: 1px solid rgba(255,255,255,.06);
+  font-size: .62rem; color: rgba(255,255,255,.28);
+  letter-spacing: .1em; text-transform: uppercase; text-align: center;
+}
+.game-mobile-hint  { display: none; }
+.game-desktop-hint { display: block; }
+.game-dpad {
+  display: none; gap: 10px; align-items: center; justify-content: center;
+}
+.dpad-btn {
+  width: 58px; height: 58px; border-radius: 50%;
+  background: rgba(255,255,255,.08); border: 1.5px solid rgba(255,255,255,.18);
+  color: rgba(255,255,255,.75); font-size: 1.4rem; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .15s, transform .15s;
+  -webkit-tap-highlight-color: transparent; user-select: none;
+}
+.dpad-btn:active { background: rgba(255,255,255,.22); transform: scale(.92); }
+.dpad-jump { width: 64px; height: 64px; font-size: 1.2rem; background: rgba(255,100,180,.15); border-color: rgba(255,100,180,.35); }
+@media (max-width: 768px) {
+  .game-section { padding: 70px 16px 60px; gap: 20px; }
+  #gameCanvas   { height: 240px; }
+  .game-dpad    { display: flex; }
+  .game-mobile-hint  { display: block; }
+  .game-desktop-hint { display: none; }
+}
+
+
+/* ── Extra small screens (≤ 380px) ── */
+@media (max-width: 380px) {
+  .h-poem { font-size: .9rem; }
+  .hover-zone { height: 300px; }
+  .hz-big { font-size: 1.8rem; }
+  .bouquet-card { width: 68px; }
+  .cp-card { padding: 14px 12px 12px; }
+}
+
+/* ── Touch-device specific ── */
+@media (hover: none) and (pointer: coarse) {
+  /* Replace "move your cursor" with "drag your finger" */
+  .hz-hint-mouse  { display: none !important; }
+  .hz-hint-touch  { display: block !important; }
+
+  /* Remove custom cursor styling */
+  .hover-zone { cursor: default; }
+
+  /* Disable hover-only transforms that feel broken on touch */
+  .h-tag:hover         { transform: none; }
+  .bouquet-card:hover  { transform: none; }
+  .vbtn:hover          { transform: none; }
+  .cp-pill:hover       { transform: none; box-shadow: none; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ═══════ HERO ═══════ -->
+<section class="hero" id="heroSection">
+
+  <!-- Day/Night toggle -->
+  <div class="dn-toggle" id="dnToggle" onclick="toggleDayNight()">
+    <div class="dn-track">
+      <div class="dn-thumb" id="dnThumb">🌙</div>
+    </div>
+    <span class="dn-label" id="dnLabel">Night</span>
+  </div>
+
+  <!-- Starfield (night) -->
+  <div class="hero-stars" id="heroStars"></div>
+
+  <!-- Scene SVG -->
+  <div class="hero-scene">
+    <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMax slice" style="width:100%;height:100%;position:absolute;bottom:0;left:0;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="moonHalo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%"   stop-color="#fff8e8" stop-opacity=".95"/>
+          <stop offset="40%"  stop-color="#ffe8c0" stop-opacity=".6"/>
+          <stop offset="100%" stop-color="#ff9ec0" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="sunHalo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%"   stop-color="#fff7a0" stop-opacity=".9"/>
+          <stop offset="50%"  stop-color="#ffd040" stop-opacity=".4"/>
+          <stop offset="100%" stop-color="#ff9900" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="skyGlow" cx="50%" cy="30%" r="60%">
+          <stop offset="0%"   stop-color="#6a0a70" stop-opacity=".7"/>
+          <stop offset="100%" stop-color="#0a0514"  stop-opacity="0"/>
+        </radialGradient>
+        <filter id="mistBlur"><feGaussianBlur stdDeviation="8"/></filter>
+      </defs>
+
+      <!-- Night sky glow -->
+      <ellipse cx="400" cy="130" rx="340" ry="200" fill="url(#skyGlow)" class="mist-night"/>
+
+      <!-- MOON (night) -->
+      <g class="moon-group">
+        <circle cx="400" cy="110" r="88" fill="url(#moonHalo)" opacity=".5"/>
+        <circle cx="400" cy="110" r="36" fill="#fff9ee"/>
+        <circle cx="388" cy="102" r="5"   fill="#f0e4cc" opacity=".4"/>
+        <circle cx="412" cy="118" r="3.5" fill="#f0e4cc" opacity=".3"/>
+        <circle cx="398" cy="122" r="2.5" fill="#ede0c8" opacity=".25"/>
+      </g>
+
+      <!-- SUN (day) -->
+      <g class="sun-group">
+        <circle cx="400" cy="90" r="110" fill="url(#sunHalo)" opacity=".7"/>
+        <g class="sun-rays" stroke="#ffd84a" stroke-width="2.5" stroke-linecap="round" opacity=".6">
+          <line x1="400" y1="30"  x2="400" y2="10"/>
+          <line x1="449" y1="41"  x2="462" y2="24"/>
+          <line x1="469" y1="90"  x2="490" y2="90"/>
+          <line x1="449" y1="139" x2="462" y2="156"/>
+          <line x1="400" y1="150" x2="400" y2="170"/>
+          <line x1="351" y1="139" x2="338" y2="156"/>
+          <line x1="331" y1="90"  x2="310" y2="90"/>
+          <line x1="351" y1="41"  x2="338" y2="24"/>
+        </g>
+        <circle class="sun-core" cx="400" cy="90" r="38" fill="#ffe033"/>
+        <circle cx="400" cy="90" r="30" fill="#fff176" opacity=".6"/>
+      </g>
+
+      <!-- Mist night -->
+      <ellipse class="mist1 mist-night" cx="200" cy="340" rx="320" ry="48" fill="#ffffff"  opacity=".08" filter="url(#mistBlur)"/>
+      <ellipse class="mist2 mist-night" cx="600" cy="370" rx="280" ry="38" fill="#ffddee" opacity=".06" filter="url(#mistBlur)"/>
+      <!-- Mist day -->
+      <ellipse class="mist1 mist-day"  cx="200" cy="350" rx="340" ry="50" fill="#e8f8ff"  opacity=".22" filter="url(#mistBlur)"/>
+      <ellipse class="mist2 mist-day"  cx="620" cy="375" rx="300" ry="40" fill="#ffffff"  opacity=".18" filter="url(#mistBlur)"/>
+
+      <!-- Hills -->
+      <path class="hill-far"  d="M-20,500 L-20,310 Q80,240 180,270 Q280,300 380,250 Q480,200 580,240 Q680,280 820,260 L820,500 Z"/>
+      <path class="hill-mid"  d="M-20,500 L-20,360 Q60,310 150,330 Q260,355 360,310 Q450,270 550,305 Q650,340 820,310 L820,500 Z"/>
+      <path class="hill-near" d="M-20,500 L-20,420 Q100,390 200,400 Q320,415 420,390 Q520,368 640,388 Q730,404 820,385 L820,500 Z"/>
+
+      <!-- Far trees -->
+      <g class="trees-far">
+        <polygon points="120,290 128,310 112,310"/>
+        <polygon points="120,275 130,300 110,300"/>
+        <polygon points="140,296 147,312 133,312"/>
+        <polygon points="140,283 149,305 131,305"/>
+        <polygon points="560,258 569,278 551,278"/>
+        <polygon points="560,244 571,270 549,270"/>
+        <polygon points="580,263 588,280 572,280"/>
+        <polygon points="580,250 590,272 570,272"/>
+      </g>
+      <!-- Near trees -->
+      <g class="trees-near">
+        <polygon points="80,420 92,450 68,450"/>
+        <polygon points="80,400 96,438 64,438"/>
+        <polygon points="110,425 120,450 100,450"/>
+        <polygon points="110,408 122,440 98,440"/>
+        <polygon points="650,408 662,440 638,440"/>
+        <polygon points="650,390 665,428 635,428"/>
+        <polygon points="680,418 690,445 670,445"/>
+        <polygon points="680,402 693,436 667,436"/>
+        <polygon points="710,412 720,442 700,442"/>
+        <polygon points="710,396 724,430 696,430"/>
+      </g>
+
+      <!-- Fireflies (night) -->
+      <g class="firefly-group" fill="#fffaaa">
+        <circle class="firefly" cx="160" cy="360" r="2"   style="--d:2.1s;--dl:.3s"/>
+        <circle class="firefly" cx="240" cy="390" r="1.8" style="--d:3.4s;--dl:1.1s"/>
+        <circle class="firefly" cx="320" cy="370" r="2.2" style="--d:2.7s;--dl:.7s"/>
+        <circle class="firefly" cx="480" cy="380" r="1.6" style="--d:3.1s;--dl:1.8s"/>
+        <circle class="firefly" cx="560" cy="355" r="2"   style="--d:2.5s;--dl:.4s"/>
+        <circle class="firefly" cx="620" cy="372" r="1.8" style="--d:3.8s;--dl:2.2s"/>
+        <circle class="firefly" cx="200" cy="340" r="1.5" style="--d:4.2s;--dl:.9s"/>
+        <circle class="firefly" cx="520" cy="345" r="1.7" style="--d:2.9s;--dl:1.5s"/>
+      </g>
+
+      <!-- Birds (day) -->
+      <g class="bird-group" fill="none" stroke="#1a3a2a" stroke-width="1.4" stroke-linecap="round">
+        <g class="bflock1">
+          <path d="M60,150 Q65,144 70,150"/><path d="M74,145 Q79,139 84,145"/><path d="M88,152 Q93,146 98,152"/>
+        </g>
+        <g class="bflock2">
+          <path d="M60,200 Q66,193 72,200"/><path d="M78,196 Q84,189 90,196"/>
+        </g>
+      </g>
+
+      <!-- Flowers -->
+      <g opacity=".7">
+        <circle cx="180" cy="398" r="2.5" fill="#ffb3ce"/>
+        <circle cx="300" cy="392" r="2"   fill="#ffd6e8"/>
+        <circle cx="420" cy="388" r="2.5" fill="#ffb3ce"/>
+        <circle cx="510" cy="394" r="2"   fill="#ffe0f0"/>
+        <circle cx="600" cy="390" r="2.5" fill="#ffb3ce"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Floating petals -->
+  <div class="petal-layer" id="petalLayer"></div>
+
+  <!-- Hero text -->
+  <div class="hero-content">
+    <p class="h-eyebrow">a very special invitation</p>
+    <div class="h-illustration">
+      <svg class="h-scene-svg" viewBox="0 0 320 60" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="htextgrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%"   stop-color="#ffd6ec"/>
+            <stop offset="50%"  stop-color="#fff0f6"/>
+            <stop offset="100%" stop-color="#ffb3ce"/>
+          </linearGradient>
+          <linearGradient id="htextgradday" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%"   stop-color="#2d7a2d"/>
+            <stop offset="50%"  stop-color="#5cb85c"/>
+            <stop offset="100%" stop-color="#2d7a2d"/>
+          </linearGradient>
+        </defs>
+        <text class="h-text-night" x="160" y="42" text-anchor="middle"
+          font-family="Playfair Display, serif" font-style="italic" font-weight="300"
+          font-size="38" fill="url(#htextgrad)" letter-spacing="-0.5">for Hatantuul</text>
+        <text class="h-text-day" x="160" y="42" text-anchor="middle"
+          font-family="Playfair Display, serif" font-style="italic" font-weight="300"
+          font-size="38" fill="url(#htextgradday)" letter-spacing="-0.5">for Hatantuul</text>
+      </svg>
+    </div>
+    <p class="h-poem">
+      somewhere out there is a trail<br>
+      with your name on it —<br>
+      <em>will you walk it with me?</em>
+    </p>
+    <div class="h-divider"></div>
+    <p class="h-invite">scroll to find out more</p>
+    <div class="h-tags">
+      <span class="h-tag">🥾 Hiking</span>
+      <span class="h-tag">☕ Coffee</span>
+      <span class="h-tag">🌸 Just us</span>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+
+<!-- ═══════ TRAIL HOVER ZONE ═══════ -->
+<section class="trail-section">
+  <p class="trail-section-label reveal">hover inside the box</p>
+
+  <div class="hover-zone" id="hoverZone">
+    <!-- cursor-pinned image -->
+    <img class="cursor-img" id="cursorImg" src="https://images.pexels.com/photos/799443/pexels-photo-799443.jpeg?auto=compress&cs=tinysrgb&w=400" alt="">
+
+    <!-- ghost text -->
+    <div class="hz-center-text">
+      <p class="hz-hint hz-hint-mouse" style="display:block">move your cursor</p>
+      <p class="hz-hint hz-hint-touch" style="display:none">drag your finger</p>
+      <h2 class="hz-big">Every step<br><em>with you</em></h2>
+    </div>
+  </div>
+
+  <!-- variant selector right below the box -->
+  <div class="variant-pill" id="variantBar">
+    <button class="vbtn active" data-v="1">1</button>
+    <button class="vbtn" data-v="2">2</button>
+    <button class="vbtn" data-v="3">3</button>
+    <button class="vbtn" data-v="4">4</button>
+    <button class="vbtn" data-v="5">5</button>
+    <button class="vbtn" data-v="6">6</button>
+    <button class="vbtn" data-v="7">7</button>
+  </div>
+</section>
+
+<!-- ═══════ PICK A DAY ═══════ -->
+<section class="section-dark day-pick-section">
+  <p class="sec-label reveal">pick the day</p>
+  <h2 class="sec-title reveal">When should we<br><em>go?</em></h2>
+  <p class="sec-body reveal">Choose the day that works best for you. I'll be ready any of these.</p>
+
+  <!-- Side-by-side: mini calendar + weekend cards -->
+  <div class="daypick-layout reveal">
+
+    <!-- ── MINI CALENDAR ── -->
+    <div class="mini-cal">
+      <!-- Month tabs -->
+      <div class="mini-cal-tabs" id="calTabs">
+        <button class="cal-tab active" data-mi="0">Mar</button>
+        <button class="cal-tab" data-mi="1">Apr</button>
+        <button class="cal-tab" data-mi="2">May</button>
+        <button class="cal-tab" data-mi="3">Jun</button>
+      </div>
+      <div class="mini-cal-header">
+        <span class="mini-cal-month" id="calMonthLabel">March 2026</span>
+        <span class="mini-cal-heart">🌸</span>
+      </div>
+      <div class="mini-cal-dow-row">
+        <div class="mini-cal-dow">Mo</div>
+        <div class="mini-cal-dow">Tu</div>
+        <div class="mini-cal-dow">We</div>
+        <div class="mini-cal-dow">Th</div>
+        <div class="mini-cal-dow">Fr</div>
+        <div class="mini-cal-dow sat">Sa</div>
+        <div class="mini-cal-dow sun">Su</div>
+      </div>
+      <div class="mini-cal-grid" id="calGrid"></div>
+      <div class="mini-cal-legend">
+        <span class="legend-dot"></span> possible days
+      </div>
+    </div>
+
+    <!-- ── WEEKEND CARDS ── -->
+    <div class="daypick-cards-col" id="dayCardsCol">
+
+      <!-- MARCH -->
+      <div class="month-block" data-month="0">
+        <div class="month-block-title">March 2026</div>
+        <div class="weekend-group">
+          <div class="weekend-label">Weekend 1</div>
+          <div class="day-cards">
+            <div class="day-card" data-day="mar-sat1" onclick="pickDay('mar-sat1')">
+              <div class="day-card-inner">
+                <div class="day-name">Saturday</div><div class="day-date">Mar 7</div>
+                <div class="day-weather-icon">🌨️</div><div class="day-temp">9°C</div>
+                <div class="day-condition">Light snow</div>
+                <div class="day-rain-row"><span class="day-rain-icon">❄️</span><span class="day-rain-pct">20% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+            <div class="day-or">or</div>
+            <div class="day-card" data-day="mar-sun1" onclick="pickDay('mar-sun1')">
+              <div class="day-card-inner">
+                <div class="day-name">Sunday</div><div class="day-date">Mar 8</div>
+                <div class="day-weather-icon">🌤️</div><div class="day-temp">11°C</div>
+                <div class="day-condition">Partly cloudy</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">10% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="weekend-group">
+          <div class="weekend-label">Weekend 2</div>
+          <div class="day-cards">
+            <div class="day-card" data-day="mar-sat2" onclick="pickDay('mar-sat2')">
+              <div class="day-card-inner">
+                <div class="day-name">Saturday</div><div class="day-date">Mar 14</div>
+                <div class="day-weather-icon">🌥️</div><div class="day-temp">7°C</div>
+                <div class="day-condition">Mostly cloudy</div>
+                <div class="day-rain-row"><span class="day-rain-icon">❄️</span><span class="day-rain-pct">15% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+            <div class="day-or">or</div>
+            <div class="day-card" data-day="mar-sun2" onclick="pickDay('mar-sun2')">
+              <div class="day-card-inner">
+                <div class="day-name">Sunday</div><div class="day-date">Mar 15</div>
+                <div class="day-weather-icon">🌞</div><div class="day-temp">13°C</div>
+                <div class="day-condition">Sunny spells</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">5% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="weekend-group">
+          <div class="weekend-label">Weekend 3</div>
+          <div class="day-cards">
+            <div class="day-card" data-day="mar-sat3" onclick="pickDay('mar-sat3')">
+              <div class="day-card-inner">
+                <div class="day-name">Saturday</div><div class="day-date">Mar 21</div>
+                <div class="day-weather-icon">🌤️</div><div class="day-temp">10°C</div>
+                <div class="day-condition">Partly cloudy</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">12% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+            <div class="day-or">or</div>
+            <div class="day-card" data-day="mar-sun3" onclick="pickDay('mar-sun3')">
+              <div class="day-card-inner">
+                <div class="day-name">Sunday</div><div class="day-date">Mar 22</div>
+                <div class="day-weather-icon">☀️</div><div class="day-temp">15°C</div>
+                <div class="day-condition">Clear & bright</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">5% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="weekend-group">
+          <div class="weekend-label">Weekend 4</div>
+          <div class="day-cards">
+            <div class="day-card" data-day="mar-sat4" onclick="pickDay('mar-sat4')">
+              <div class="day-card-inner">
+                <div class="day-name">Saturday</div><div class="day-date">Mar 28</div>
+                <div class="day-weather-icon">🌤️</div><div class="day-temp">12°C</div>
+                <div class="day-condition">Partly cloudy</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">8% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+            <div class="day-or">or</div>
+            <div class="day-card" data-day="mar-sun4" onclick="pickDay('mar-sun4')">
+              <div class="day-card-inner">
+                <div class="day-name">Sunday</div><div class="day-date">Mar 29</div>
+                <div class="day-weather-icon">☀️</div><div class="day-temp">14°C</div>
+                <div class="day-condition">Sunny</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">5% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /MARCH -->
+
+      <!-- APRIL -->
+      <div class="month-block hidden" data-month="1">
+        <div class="month-block-title">April 2026</div>
+        <div class="weekend-group">
+          <div class="weekend-label">Weekend 1</div>
+          <div class="day-cards">
+            <div class="day-card" data-day="apr-sat1" onclick="pickDay('apr-sat1')">
+              <div class="day-card-inner">
+                <div class="day-name">Saturday</div><div class="day-date">Apr 4</div>
+                <div class="day-weather-icon">🌸</div><div class="day-temp">13°C</div>
+                <div class="day-condition">Spring breeze</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">10% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+            <div class="day-or">or</div>
+            <div class="day-card" data-day="apr-sun1" onclick="pickDay('apr-sun1')">
+              <div class="day-card-inner">
+                <div class="day-name">Sunday</div><div class="day-date">Apr 5</div>
+                <div class="day-weather-icon">☀️</div><div class="day-temp">16°C</div>
+                <div class="day-condition">Warm & sunny</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">5% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="weekend-group">
+          <div class="weekend-label">Weekend 2</div>
+          <div class="day-cards">
+            <div class="day-card" data-day="apr-sat2" onclick="pickDay('apr-sat2')">
+              <div class="day-card-inner">
+                <div class="day-name">Saturday</div><div class="day-date">Apr 11</div>
+                <div class="day-weather-icon">🌤️</div><div class="day-temp">14°C</div>
+                <div class="day-condition">Partly cloudy</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">15% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+            <div class="day-or">or</div>
+            <div class="day-card" data-day="apr-sun2" onclick="pickDay('apr-sun2')">
+              <div class="day-card-inner">
+                <div class="day-name">Sunday</div><div class="day-date">Apr 12</div>
+                <div class="day-weather-icon">☀️</div><div class="day-temp">17°C</div>
+                <div class="day-condition">Clear skies</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">5% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="weekend-group">
+          <div class="weekend-label">Weekend 3</div>
+          <div class="day-cards">
+            <div class="day-card" data-day="apr-sat3" onclick="pickDay('apr-sat3')">
+              <div class="day-card-inner">
+                <div class="day-name">Saturday</div><div class="day-date">Apr 18</div>
+                <div class="day-weather-icon">🌸</div><div class="day-temp">15°C</div>
+                <div class="day-condition">Fresh & breezy</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">12% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+            <div class="day-or">or</div>
+            <div class="day-card" data-day="apr-sun3" onclick="pickDay('apr-sun3')">
+              <div class="day-card-inner">
+                <div class="day-name">Sunday</div><div class="day-date">Apr 19</div>
+                <div class="day-weather-icon">☀️</div><div class="day-temp">18°C</div>
+                <div class="day-condition">Sunny & warm</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">5% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="weekend-group">
+          <div class="weekend-label">Weekend 4</div>
+          <div class="day-cards">
+            <div class="day-card" data-day="apr-sat4" onclick="pickDay('apr-sat4')">
+              <div class="day-card-inner">
+                <div class="day-name">Saturday</div><div class="day-date">Apr 25</div>
+                <div class="day-weather-icon">🌤️</div><div class="day-temp">16°C</div>
+                <div class="day-condition">Partly cloudy</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">10% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+            <div class="day-or">or</div>
+            <div class="day-card" data-day="apr-sun4" onclick="pickDay('apr-sun4')">
+              <div class="day-card-inner">
+                <div class="day-name">Sunday</div><div class="day-date">Apr 26</div>
+                <div class="day-weather-icon">☀️</div><div class="day-temp">19°C</div>
+                <div class="day-condition">Beautiful day</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">5% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /APRIL -->
+
+      <!-- MAY -->
+      <div class="month-block hidden" data-month="2">
+        <div class="month-block-title">May 2026</div>
+        <div class="weekend-group">
+          <div class="weekend-label">Weekend 1</div>
+          <div class="day-cards">
+            <div class="day-card" data-day="may-sat1" onclick="pickDay('may-sat1')">
+              <div class="day-card-inner">
+                <div class="day-name">Saturday</div><div class="day-date">May 2</div>
+                <div class="day-weather-icon">🌼</div><div class="day-temp">18°C</div>
+                <div class="day-condition">Warm & bright</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">8% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+            <div class="day-or">or</div>
+            <div class="day-card" data-day="may-sun1" onclick="pickDay('may-sun1')">
+              <div class="day-card-inner">
+                <div class="day-name">Sunday</div><div class="day-date">May 3</div>
+                <div class="day-weather-icon">☀️</div><div class="day-temp">20°C</div>
+                <div class="day-condition">Gorgeous day</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">5% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="weekend-group">
+          <div class="weekend-label">Weekend 2</div>
+          <div class="day-cards">
+            <div class="day-card" data-day="may-sat2" onclick="pickDay('may-sat2')">
+              <div class="day-card-inner">
+                <div class="day-name">Saturday</div><div class="day-date">May 9</div>
+                <div class="day-weather-icon">🌤️</div><div class="day-temp">17°C</div>
+                <div class="day-condition">Partly cloudy</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">12% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+            <div class="day-or">or</div>
+            <div class="day-card" data-day="may-sun2" onclick="pickDay('may-sun2')">
+              <div class="day-card-inner">
+                <div class="day-name">Sunday</div><div class="day-date">May 10</div>
+                <div class="day-weather-icon">☀️</div><div class="day-temp">21°C</div>
+                <div class="day-condition">Sunny & lovely</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">5% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="weekend-group">
+          <div class="weekend-label">Weekend 3</div>
+          <div class="day-cards">
+            <div class="day-card" data-day="may-sat3" onclick="pickDay('may-sat3')">
+              <div class="day-card-inner">
+                <div class="day-name">Saturday</div><div class="day-date">May 16</div>
+                <div class="day-weather-icon">🌸</div><div class="day-temp">19°C</div>
+                <div class="day-condition">Spring perfection</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">8% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+            <div class="day-or">or</div>
+            <div class="day-card" data-day="may-sun3" onclick="pickDay('may-sun3')">
+              <div class="day-card-inner">
+                <div class="day-name">Sunday</div><div class="day-date">May 17</div>
+                <div class="day-weather-icon">☀️</div><div class="day-temp">22°C</div>
+                <div class="day-condition">Warm & sunny</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">5% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="weekend-group">
+          <div class="weekend-label">Weekend 4</div>
+          <div class="day-cards">
+            <div class="day-card" data-day="may-sat4" onclick="pickDay('may-sat4')">
+              <div class="day-card-inner">
+                <div class="day-name">Saturday</div><div class="day-date">May 23</div>
+                <div class="day-weather-icon">🌤️</div><div class="day-temp">20°C</div>
+                <div class="day-condition">Partly cloudy</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">10% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+            <div class="day-or">or</div>
+            <div class="day-card" data-day="may-sun4" onclick="pickDay('may-sun4')">
+              <div class="day-card-inner">
+                <div class="day-name">Sunday</div><div class="day-date">May 24</div>
+                <div class="day-weather-icon">☀️</div><div class="day-temp">23°C</div>
+                <div class="day-condition">Clear & bright</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">5% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /MAY -->
+
+      <!-- JUNE -->
+      <div class="month-block hidden" data-month="3">
+        <div class="month-block-title">June 2026</div>
+        <div class="weekend-group">
+          <div class="weekend-label">Weekend 1</div>
+          <div class="day-cards">
+            <div class="day-card" data-day="jun-sat1" onclick="pickDay('jun-sat1')">
+              <div class="day-card-inner">
+                <div class="day-name">Saturday</div><div class="day-date">Jun 6</div>
+                <div class="day-weather-icon">☀️</div><div class="day-temp">22°C</div>
+                <div class="day-condition">Summer is here</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">8% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+            <div class="day-or">or</div>
+            <div class="day-card" data-day="jun-sun1" onclick="pickDay('jun-sun1')">
+              <div class="day-card-inner">
+                <div class="day-name">Sunday</div><div class="day-date">Jun 7</div>
+                <div class="day-weather-icon">🌞</div><div class="day-temp">25°C</div>
+                <div class="day-condition">Glorious day</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">5% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="weekend-group">
+          <div class="weekend-label">Weekend 2</div>
+          <div class="day-cards">
+            <div class="day-card" data-day="jun-sat2" onclick="pickDay('jun-sat2')">
+              <div class="day-card-inner">
+                <div class="day-name">Saturday</div><div class="day-date">Jun 13</div>
+                <div class="day-weather-icon">☀️</div><div class="day-temp">23°C</div>
+                <div class="day-condition">Warm & sunny</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">5% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+            <div class="day-or">or</div>
+            <div class="day-card" data-day="jun-sun2" onclick="pickDay('jun-sun2')">
+              <div class="day-card-inner">
+                <div class="day-name">Sunday</div><div class="day-date">Jun 14</div>
+                <div class="day-weather-icon">🌞</div><div class="day-temp">26°C</div>
+                <div class="day-condition">Perfect summer</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">5% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="weekend-group">
+          <div class="weekend-label">Weekend 3</div>
+          <div class="day-cards">
+            <div class="day-card" data-day="jun-sat3" onclick="pickDay('jun-sat3')">
+              <div class="day-card-inner">
+                <div class="day-name">Saturday</div><div class="day-date">Jun 20</div>
+                <div class="day-weather-icon">🌞</div><div class="day-temp">24°C</div>
+                <div class="day-condition">Sunny solstice eve</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">5% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+            <div class="day-or">or</div>
+            <div class="day-card" data-day="jun-sun3" onclick="pickDay('jun-sun3')">
+              <div class="day-card-inner">
+                <div class="day-name">Sunday</div><div class="day-date">Jun 21</div>
+                <div class="day-weather-icon">☀️</div><div class="day-temp">25°C</div>
+                <div class="day-condition">Sunny solstice</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">5% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="weekend-group">
+          <div class="weekend-label">Weekend 4</div>
+          <div class="day-cards">
+            <div class="day-card" data-day="jun-sat4" onclick="pickDay('jun-sat4')">
+              <div class="day-card-inner">
+                <div class="day-name">Saturday</div><div class="day-date">Jun 27</div>
+                <div class="day-weather-icon">☀️</div><div class="day-temp">24°C</div>
+                <div class="day-condition">Warm & lovely</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">8% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+            <div class="day-or">or</div>
+            <div class="day-card" data-day="jun-sun4" onclick="pickDay('jun-sun4')">
+              <div class="day-card-inner">
+                <div class="day-name">Sunday</div><div class="day-date">Jun 28</div>
+                <div class="day-weather-icon">🌞</div><div class="day-temp">26°C</div>
+                <div class="day-condition">End of June sun</div>
+                <div class="day-rain-row"><span class="day-rain-icon">🌂</span><span class="day-rain-pct">5% chance</span></div>
+                <div class="day-pick-label">Tap to pick</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /JUNE -->
+
+    </div><!-- .daypick-cards-col -->
+  </div><!-- .daypick-layout -->
+
+  <!-- Chosen day confirmation -->
+  <div class="day-chosen" id="dayChosen">
+    <div class="day-chosen-inner">
+      <div class="day-chosen-check">✓</div>
+      <div class="day-chosen-text" id="dayChosenText"></div>
+      <div class="day-weather-note" id="dayWeatherNote"></div>
+      <div class="day-outfit-note">
+        <span class="outfit-icon">🧥</span>
+        <span id="outfitText"></span>
+      </div>
+      <!-- ── COUNTDOWN TIMER ── -->
+      <div class="countdown-wrap" id="countdownWrap">
+        <div class="countdown-label">time until our day</div>
+        <div class="countdown-units" id="countdownUnits">
+          <div class="cd-unit">
+            <div class="cd-box" id="cdDaysBox"><div class="cd-num" id="cdDays">--</div></div>
+            <div class="cd-lbl">days</div>
+          </div>
+          <div class="cd-sep">:</div>
+          <div class="cd-unit">
+            <div class="cd-box" id="cdHoursBox"><div class="cd-num" id="cdHours">--</div></div>
+            <div class="cd-lbl">hours</div>
+          </div>
+          <div class="cd-sep">:</div>
+          <div class="cd-unit">
+            <div class="cd-box" id="cdMinsBox"><div class="cd-num" id="cdMins">--</div></div>
+            <div class="cd-lbl">mins</div>
+          </div>
+          <div class="cd-sep">:</div>
+          <div class="cd-unit">
+            <div class="cd-box" id="cdSecsBox"><div class="cd-num" id="cdSecs">--</div></div>
+            <div class="cd-lbl">secs</div>
+          </div>
+        </div>
+        <div class="cd-today" id="cdToday">🌸 Today is the day!</div>
+      </div>
+      <button class="day-undo" onclick="undayPick()">Change my mind</button>
+      <button class="day-confirm-btn" id="dayConfirmBtn" onclick="confirmDay()">✓ Confirm this day</button>
+    </div>
+  </div>
+
+</section>
+
+<!-- ═══════ ICON CLOUD ═══════ -->
+<section class="cloud-section">
+  <p class="sec-label reveal">something just for you</p>
+  <h2 class="sec-title reveal">A little world<br><em>I made for you</em></h2>
+  <p class="sec-body reveal">Move your cursor over the sphere. Each icon holds a thought. Click any to open it.</p>
+
+  <div id="tagCloudContainer"></div>
+</section>
+
+<!-- ═══════ HIKING GAME ═══════ -->
+<section class="game-section">
+  <p class="sec-label reveal">a little surprise 🎮</p>
+  <h2 class="sec-title reveal">Walk the trail<br><em>with me</em></h2>
+  <p class="sec-body reveal">Collect all the petals. Dodge the rocks. See what's waiting at the end.</p>
+
+  <div class="game-shell reveal">
+    <div class="game-hud">
+      <span class="game-hud-item">🌸 <span id="petalCount">0</span> / <span id="petalTotal">0</span></span>
+      <span class="game-hud-item">❤️ <span id="liveCount">3</span></span>
+      <span class="game-hud-item game-dist">🥾 <span id="distLabel">0m</span></span>
+    </div>
+    <canvas id="gameCanvas"></canvas>
+    <div class="game-overlay" id="gameOverlay">
+      <div class="game-overlay-inner" id="gameOverlayInner">
+        <div class="game-over-icon" id="gameOverIcon">🌸</div>
+        <div class="game-over-title" id="gameOverTitle">Trail ahead</div>
+        <div class="game-over-sub" id="gameOverSub">Collect all the petals to unlock a surprise</div>
+        <button class="game-start-btn" id="gameStartBtn" onclick="gameStart()">Start hiking 🥾</button>
+      </div>
+    </div>
+    <div class="game-controls-hint" id="gameControlsHint">
+      <span class="game-desktop-hint">← → to move &nbsp;·&nbsp; ↑ or Space to jump</span>
+      <span class="game-mobile-hint">D-pad below &nbsp;·&nbsp; tap ↑ to jump</span>
+    </div>
+  </div>
+
+  <div class="game-dpad" id="gameDpad">
+    <button class="dpad-btn dpad-left"  id="dpadLeft">‹</button>
+    <button class="dpad-btn dpad-jump"  id="dpadJump">↑</button>
+    <button class="dpad-btn dpad-right" id="dpadRight">›</button>
+  </div>
+</section>
+
+
+
+
+
+<!-- MODAL -->
+<!-- MODAL -->
+
+<section class="outro">
+  <div class="outro-bg"></div>
+  <div class="outro-big reveal">So...<br><em>what do you say?</em></div>
+  <div class="outro-sub reveal">One hike. One coffee. Just us. 🌿</div>
+  <button class="cta-btn reveal" id="openModal">Open the letter 💌</button>
+</section>
+
+<!-- BOUQUET CHOOSER OVERLAY -->
+<div class="bouquet-overlay" id="bouquetOverlay">
+  <div class="bouquet-modal">
+    <button class="bouquet-close" onclick="closeBouquet()">✕</button>
+    <div class="bouquet-heading">Choose a bouquet 🌸</div>
+    <div class="bouquet-sub">She'll find it waiting inside the letter</div>
+    <div class="bouquet-grid" id="bouquetGrid"></div>
+    <button class="bouquet-confirm" id="bouquetConfirm" onclick="confirmBouquet()">Place in the letter →</button>
+  </div>
+</div>
+
+<!-- LETTER MODAL -->
+<div class="modal-overlay" id="modal">
+  <canvas id="confettiCanvas"></canvas>
+  <div class="modal">
+    <button class="modal-close" id="closeModal">✕</button>
+    <span class="modal-icon">🌸</span>
+    <div class="modal-title">Dear Hatantuul,</div>
+    <div class="modal-body">
+      I've been thinking about asking you for a while now.<br><br>
+      I'd love to take you somewhere beautiful — somewhere with fresh air, a nice view, and warm coffee waiting at the end.<br><br>
+      No big plans. Just you, me, and a really good day.
+    </div>
+    <div class="bouquet-reveal" id="bouquetReveal">
+      <div class="bouquet-reveal-svg" id="bouquetRevealSvg"></div>
+      <div class="bouquet-reveal-note" id="bouquetRevealNote"></div>
+    </div>
+    <div class="modal-sig">— someone who really likes you 🌿</div>
+    <button class="modal-bouquet-btn" id="changeBouquetBtn" onclick="openBouquet()">Change the bouquet 🌷</button>
+  </div>
+</div>
+
+
+<!-- ═══════ CORNER MUSIC PLAYER ═══════ -->
+<div id="cornerPlayer">
+
+  <!-- Expanded card (shown when open) -->
+  <div class="cp-card" id="cpCard">
+    <div class="cp-card-top">
+      <div class="cp-card-art" id="cpCardArt"></div>
+      <div class="cp-card-info">
+        <div class="cp-card-name"   id="cpCardName"></div>
+        <div class="cp-card-artist" id="cpCardArtist"></div>
+      </div>
+      <div class="cp-card-close" onclick="cpToggleCard()">✕</div>
+    </div>
+    <div class="cp-prog-bar" onclick="cpScrub(event)">
+      <div class="cp-prog-fill" id="cpProgFill"></div>
+    </div>
+    <div class="cp-times">
+      <span id="cpTimeCur">0:00</span>
+      <span id="cpTimeTot"></span>
+    </div>
+    <div class="cp-controls">
+      <button class="cp-btn" id="cpShuffleBtn" onclick="cpShuffle()" title="Shuffle">⇄</button>
+      <button class="cp-btn" onclick="cpPrev()">⏮</button>
+      <button class="cp-play playing" id="cpPlayBtn" onclick="cpTogglePlay()">⏸</button>
+      <button class="cp-btn" onclick="cpNext()">⏭</button>
+      <button class="cp-btn" id="cpRepeatBtn" onclick="cpRepeat()" title="Repeat">↻</button>
+    </div>
+    <a class="cp-spotify" href="https://open.spotify.com/playlist/37i9dQZF1DX4sWSpwq3LiO" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+      </svg>
+      Open full playlist on Spotify
+    </a>
+  </div>
+
+  <!-- Pill (always visible) -->
+  <div class="cp-pill" id="cpPill" onclick="cpToggleCard()">
+    <div class="cp-thumb" id="cpThumb"></div>
+    <div class="cp-pill-info">
+      <div class="cp-pill-name"   id="cpPillName"></div>
+      <div class="cp-pill-artist" id="cpPillArtist"></div>
+    </div>
+    <div class="cp-pill-wave" id="cpPillWave">
+      <div class="cp-pill-bar" style="--h:8px;--spd:.5s;--dl:0s"></div>
+      <div class="cp-pill-bar" style="--h:14px;--spd:.7s;--dl:.1s"></div>
+      <div class="cp-pill-bar" style="--h:10px;--spd:.4s;--dl:.2s"></div>
+      <div class="cp-pill-bar" style="--h:16px;--spd:.6s;--dl:.05s"></div>
+      <div class="cp-pill-bar" style="--h:7px;--spd:.8s;--dl:.15s"></div>
+    </div>
+  </div>
+
+</div>
+
+
+
+<!-- SWEET MESSAGE PANEL -->
+<div class="sweet-overlay" id="sweetOverlay">
+  <div class="sweet-panel">
+    <button class="sweet-close" id="sweetClose">✕</button>
+    <div class="sweet-icon-wrap"><img id="sweetIcon" src="" alt=""></div>
+    <div class="sweet-tag" id="sweetTag"></div>
+    <div class="sweet-title" id="sweetTitle"></div>
+    <div class="sweet-body" id="sweetBody"></div>
+    <div class="sweet-sig" id="sweetSig"></div>
+    <div class="sweet-nav">
+      <button class="sweet-nav-btn" id="sweetPrev">←</button>
+      <div class="sweet-dots" id="sweetDots"></div>
+      <button class="sweet-nav-btn" id="sweetNext">→</button>
+    </div>
+  </div>
+
+
+<script>
+/* ── HERO STARFIELD ── */
+(function(){
+  const container = document.getElementById('heroStars');
+  const starData = [
+    [12,8,1.5,.2,.9,2.8,.0],[22,34,1,  .15,.8,3.5,.4],[38,12,1.8,.25,.95,2.2,.8],
+    [55,48,1.2,.18,.85,4.1,.2],[68,6, 1,  .12,.7,3.0,.6],[78,28,1.6,.22,.9,2.6,1.0],
+    [88,15,1.3,.2,.88,3.8,.3],[5,55, 1.1,.16,.82,4.5,.7],[45,70,1.4,.19,.92,3.2,.1],
+    [62,82,1,  .14,.75,2.9,.9],[82,60,1.7,.23,.9,3.6,.5],[30,90,1.2,.17,.8,4.0,.2],
+    [15,75,1.5,.21,.88,2.7,.8],[50,18,1,  .13,.72,3.3,.4],[70,92,1.3,.18,.85,2.5,1.1],
+    [92,44,1.6,.22,.91,4.2,.0],[8,38, 1.1,.15,.78,3.1,.6],[35,62,1.8,.25,.93,2.3,.3],
+    [72,5, 1.2,.16,.8,3.7,.9],[58,38,1,  .14,.76,4.4,.5],[25,20,1.4,.2,.87,2.8,.7],
+    [48,85,1.6,.21,.89,3.0,.2],[85,78,1.1,.15,.82,3.9,1.0],[18,50,1.3,.18,.84,2.6,.4],
+    [95,20,1,  .12,.7,4.6,.1],[42,42,1.5,.2,.9,2.4,.8],[65,68,1.2,.17,.83,3.5,.6],
+  ];
+  starData.forEach(([lp,tp,sz,lo,hi,dur,delay])=>{
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.cssText = `left:${lp}%;top:${tp}%;width:${sz}px;height:${sz}px;--lo:${lo};--hi:${hi};--dur:${dur}s;--delay:${delay}s`;
+    container.appendChild(s);
+  });
+})();
+
+/* ── HERO FLOATING PETALS ── */
+(function(){
+  const layer = document.getElementById('petalLayer');
+  const petals = ['🌸','🌺','🌷','✿','❀'];
+  const configs = [
+    {left:8,  fs:'.9rem', dur:14, delay:0,   op:.6, drift:'30px',  rot:'200deg', blur:'0px'},
+    {left:20, fs:'.7rem', dur:18, delay:2.5, op:.4, drift:'-20px', rot:'160deg', blur:'1px'},
+    {left:35, fs:'1rem',  dur:12, delay:1,   op:.7, drift:'50px',  rot:'240deg', blur:'0px'},
+    {left:50, fs:'.8rem', dur:16, delay:4,   op:.5, drift:'-35px', rot:'180deg', blur:'1px'},
+    {left:65, fs:'.9rem', dur:13, delay:0.5, op:.65,drift:'25px',  rot:'220deg', blur:'0px'},
+    {left:78, fs:'.7rem', dur:19, delay:3,   op:.4, drift:'-40px', rot:'170deg', blur:'1px'},
+    {left:90, fs:'1rem',  dur:11, delay:1.5, op:.6, drift:'40px',  rot:'250deg', blur:'0px'},
+    {left:12, fs:'.8rem', dur:17, delay:6,   op:.5, drift:'-25px', rot:'190deg', blur:'1px'},
+    {left:55, fs:'.9rem', dur:15, delay:7,   op:.55,drift:'35px',  rot:'210deg', blur:'0px'},
+    {left:42, fs:'.7rem', dur:20, delay:3.5, op:.38,drift:'-30px', rot:'175deg', blur:'1px'},
+  ];
+  configs.forEach((c, i) => {
+    const el = document.createElement('div');
+    el.className = 'fpetal';
+    el.textContent = petals[i % petals.length];
+    el.style.cssText = `left:${c.left}%;--fs:${c.fs};--dur:${c.dur}s;--delay:${c.delay}s;--op:${c.op};--drift:${c.drift};--rot:${c.rot};--blur:${c.blur}`;
+    layer.appendChild(el);
+  });
+})();
+
+
+/* ── DAY / NIGHT TOGGLE ── */
+let isDay = false;
+function toggleDayNight() {
+  isDay = !isDay;
+  const hero  = document.getElementById('heroSection');
+  const thumb = document.getElementById('dnThumb');
+  const label = document.getElementById('dnLabel');
+  hero.classList.toggle('day', isDay);
+  thumb.textContent = isDay ? '☀️' : '🌙';
+  label.textContent = isDay ? 'Day' : 'Night';
+}
+
+
+
+/* ════════════════════════════════════════
+   ICON CLOUD
+════════════════════════════════════════ */
+/* ════════════════════════════════════════
+   ICON CLOUD  — TagCloud.js-style true 3D sphere
+   Algorithm: spherical coordinates, depth → opacity/scale,
+   mouse-reactive rotation, continuous spin.
+════════════════════════════════════════ */
+const CLOUD_ITEMS = [
+  { slug:'typescript',       color:'3178C6', msg:{ title:'You\'re the main character',     body:'TypeScript energy. Typed, intentional, nothing left ambiguous. That\'s exactly how I feel about wanting to spend a day with you.',         sig:'— no implicit any here 💙' } },
+  { slug:'javascript',       color:'F7DF1E', msg:{ title:'Spontaneous and bright',         body:'Some of the best things aren\'t planned. Like this whole idea. Like the way I keep thinking about it anyway.',                              sig:'— runtime surprise ✨' } },
+  { slug:'react',            color:'61DAFB', msg:{ title:'Everything reacts around you',   body:'You walk into a space and the whole state changes. I\'ve been noticing that for a while and I think it\'s time to say so.',                  sig:'— hooks included 💫' } },
+  { slug:'flutter',          color:'02569B', msg:{ title:'Beautiful on every level',       body:'Flutter makes things look effortless. So do you. There\'s a kind of grace in the way you carry yourself that I find hard not to notice.',    sig:'— pixel perfect 🐦' } },
+  { slug:'nextdotjs',        color:'ffffff', msg:{ title:'What comes next',                body:'I\'ve been trying to figure out the right moment to ask. I think I finally stopped waiting for perfect and just decided to go.',              sig:'— step by step 🌐' } },
+  { slug:'nodedotjs',        color:'5FA04E', msg:{ title:'Runs everything quietly',        body:'You don\'t make a show of it. You just make things better by being there. That\'s one of my favourite things about you.',                    sig:'— non-blocking 💚' } },
+  { slug:'postgresql',       color:'4169E1', msg:{ title:'Deeply structured',              body:'There\'s a lot going on under the surface. I like that. I think I\'d like to know more of it, one conversation at a time.',                  sig:'— relational 🐘' } },
+  { slug:'firebase',         color:'DD2C00', msg:{ title:'Real-time',                      body:'Some things you feel in real time. The way a certain conversation changes the air. That\'s been happening to me.',                            sig:'— live updates 🔥' } },
+  { slug:'docker',           color:'2496ED', msg:{ title:'Everything travels well',        body:'Packed carefully, ready to go anywhere. A trail, a café, somewhere new. I think we\'d travel well together.',                                sig:'— containerised 🐳' } },
+  { slug:'figma',            color:'F24E1E', msg:{ title:'The details matter to you',      body:'You notice things. The right word, the right colour, the right moment. That kind of attention is rare and I find it lovely.',                sig:'— designed with care 🎨' } },
+  { slug:'git',              color:'F05032', msg:{ title:'Every commit counts',            body:'I\'ve been building up to this for a while. Small steps. This is the push. I hope you\'ll accept the merge request.',                        sig:'— ready to merge 🔀' } },
+  { slug:'github',           color:'ffffff', msg:{ title:'Open to collaboration',          body:'The best things are built together. I was hoping that person might be you. One hike, one coffee, one really good day.',                      sig:'— open source ⭐' } },
+  { slug:'vercel',           color:'ffffff', msg:{ title:'Instant and effortless',         body:'Some things just deploy perfectly. No friction, no config, no errors. That\'s what spending time with you feels like from here.',             sig:'— zero friction 🚀' } },
+  { slug:'jest',             color:'C21325', msg:{ title:'I\'ve run the scenarios',        body:'Every version of this conversation I played out in my head. I\'m going for it anyway. The best outcome requires the actual test.',            sig:'— all tests passing 🧪' } },
+  { slug:'cypress',          color:'69D3A7', msg:{ title:'End to end',                     body:'From the trailhead to the coffee. The whole day, start to finish, just us. That\'s what I\'m imagining.',                                    sig:'— full coverage 🌲' } },
+  { slug:'prisma',           color:'5a67d8', msg:{ title:'Elegant under the surface',      body:'There\'s a structure to how I feel about this. It\'s not random. It built up slowly and carefully and then all at once.',                    sig:'— schema defined 🔷' } },
+  { slug:'amazonaws',        color:'FF9900', msg:{ title:'Infinitely scalable',            body:'I think a whole day together would feel like it had more room in it. More sky, more conversation, more everything.',                          sig:'— unlimited storage ☁️' } },
+  { slug:'nginx',            color:'009639', msg:{ title:'Handles everything smoothly',    body:'No dropped requests. No errors. The kind of presence that makes things run better just by being there.',                                      sig:'— load balanced 🟢' } },
+  { slug:'sonarqube',        color:'4E9BCD', msg:{ title:'No hidden bugs',                 body:'I\'m not pretending this is casual. I genuinely like you. That\'s the whole code, clean and reviewed, no smell.',                            sig:'— quality gate: passed 🔍' } },
+  { slug:'jira',             color:'0052CC', msg:{ title:'One open ticket',                body:'One hike. One coffee. Assigned to: you. Priority: high. Status: waiting on your reply.',                                                      sig:'— sprint planned 🎯' } },
+  { slug:'androidstudio',    color:'3DDC84', msg:{ title:'Built with intention',           body:'This wasn\'t thrown together. I thought about it carefully. Every part of the day I have planned is something I want to share with you.',      sig:'— compiled with care 🤖' } },
+  { slug:'visualstudiocode', color:'007ACC', msg:{ title:'Where everything comes together',body:'The editor is just a tool. It\'s what you make with it that matters. I\'d like to make a really good day with you.',                          sig:'— ctrl+shift+yes 💙' } },
+  { slug:'html5',            color:'E34F26', msg:{ title:'The foundation',                 body:'Before everything else — I just think you\'re wonderful. That\'s the baseline. Everything else is built on top of that.',                     sig:'— semantic and clear 🧡' } },
+  { slug:'css3',             color:'1572B6', msg:{ title:'Style and grace',               body:'There\'s something in the way you carry yourself. Effortless and unhurried. I find it difficult not to notice.',                              sig:'— beautifully styled 💙' } },
+  { slug:'express',          color:'ffffff', msg:{ title:'Minimal. Enough.',               body:'No big speech. No grand plan. Just: I like you. Would you like to go on a hike with me?',                                                     sig:'— fast and lightweight ⚡' } },
+  { slug:'dart',             color:'0175C2', msg:{ title:'Sharp and precise',              body:'I know what I\'m asking and I know why. There\'s nothing vague about this.',                                                                  sig:'— strongly typed 🎯' } },
+  { slug:'java',             color:'f89820', msg:{ title:'Timeless',                       body:'Some things don\'t go out of style. A walk in the hills. Good coffee. Asking someone you like to spend a day with you.',                       sig:'— write once ☕' } },
+  { slug:'android',          color:'34A853', msg:{ title:'Open by design',                 body:'No walls, no pretence. Just an honest question from someone who\'s been wanting to ask it for a while.',                                      sig:'— open source 🤖' } },
+  { slug:'testinglibrary',   color:'E33332', msg:{ title:'Testing the theory',             body:'My theory: we\'d have a really good day together. The only way to test it is to actually go.',                                                sig:'— hypothesis ready 🧪' } },
+  { slug:'gitlab',           color:'FC6D26', msg:{ title:'Merge when ready',               body:'No pressure. No deadline. Just — when you\'re ready, I\'ll be here.',                                                                         sig:'— pipeline: green 🟠' } },
+];
+
+/* ── TRUE 3D SPHERE ENGINE (TagCloud.js algorithm) ── */
+(function() {
+  const container = document.getElementById('tagCloudContainer');
+  const W = container.offsetWidth  || 480;
+  const H = container.offsetHeight || 480;
+  const CX = W / 2, CY = H / 2;
+  const RADIUS = W * 0.42;
+  const N = CLOUD_ITEMS.length;
+
+  // Fibonacci sphere distribution
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  const items  = [];
+
+  CLOUD_ITEMS.forEach((data, i) => {
+    const y     = 1 - (i / (N - 1)) * 2;
+    const r     = Math.sqrt(Math.max(0, 1 - y * y));
+    const theta = golden * i;
+
+    const el = document.createElement('div');
+    el.className = 'tc-item';
+    const img = document.createElement('img');
+    img.src     = `https://cdn.simpleicons.org/${data.slug}/${data.color}`;
+    img.alt     = data.slug;
+    img.loading = 'lazy';
+    el.appendChild(img);
+    el.addEventListener('click', () => openSweet(i));
+    container.appendChild(el);
+
+    items.push({
+      el,
+      // Initial spherical position
+      x: Math.cos(theta) * r,
+      y: y,
+      z: Math.sin(theta) * r,
+      idx: i,
+    });
+  });
+
+  // Rotation state
+  let rotX = 0.004, rotY = 0.006; // radians/frame — continuous base speed
+  let mouseActive = false;
+  let lastMX = 0, lastMY = 0;
+  let targetRX = 0.004, targetRY = 0.006;
+
+  // Mouse / touch interaction
+  container.addEventListener('mousemove', e => {
+    const rect = container.getBoundingClientRect();
+    const mx = (e.clientX - rect.left - CX) / CX;
+    const my = (e.clientY - rect.top  - CY) / CY;
+    targetRY =  mx * 0.035;
+    targetRX = -my * 0.025;
+    mouseActive = true;
+  });
+  container.addEventListener('mouseleave', () => {
+    mouseActive = false;
+    targetRX = 0.004;
+    targetRY = 0.006;
+  });
+
+  function render() {
+    // Ease towards target speed
+    rotX += (targetRX - rotX) * 0.08;
+    rotY += (targetRY - rotY) * 0.08;
+
+    const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+    const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+
+    items.forEach(item => {
+      // Rotate around Y axis
+      let x1 =  item.x * cosY + item.z * sinY;
+      let z1 = -item.x * sinY + item.z * cosY;
+      let y1 =  item.y;
+
+      // Rotate around X axis
+      let y2 = y1 * cosX - z1 * sinX;
+      let z2 = y1 * sinX + z1 * cosX;
+      let x2 = x1;
+
+      // Store back
+      item.x = x2; item.y = y2; item.z = z2;
+
+      // Project
+      const scale   = RADIUS / (RADIUS - z2 * RADIUS * 0.5);
+      const px      = CX + x2 * RADIUS * scale;
+      const py      = CY + y2 * RADIUS * scale;
+      const depth   = (z2 + 1) / 2; // 0=back, 1=front
+      const opacity = 0.25 + depth * 0.75;
+      const sz      = 0.55 + depth * 0.7;
+
+      item.el.style.cssText = `
+        left:${px}px; top:${py}px;
+        transform: translate(-50%,-50%) scale(${sz});
+        opacity:${opacity.toFixed(3)};
+        z-index:${Math.round(depth * 100)};
+      `;
+    });
+
+    requestAnimationFrame(render);
+  }
+  render();
+})();
+
+/* ── Sweet message panel ── */
+let currentSweet = 0;
+const sweetOverlay = document.getElementById('sweetOverlay');
+const sweetDots    = document.getElementById('sweetDots');
+
+CLOUD_ITEMS.forEach((_, i) => {
+  const dot = document.createElement('div');
+  dot.className = 'sweet-dot' + (i === 0 ? ' active' : '');
+  sweetDots.appendChild(dot);
+});
+
+function openSweet(idx) {
+  currentSweet = idx;
+  renderSweet();
+  sweetOverlay.classList.add('open');
+}
+
+function renderSweet() {
+  const item = CLOUD_ITEMS[currentSweet];
+  document.getElementById('sweetIcon').src   = `https://cdn.simpleicons.org/${item.slug}/${item.color}`;
+  document.getElementById('sweetIcon').alt   = item.slug;
+  document.getElementById('sweetTag').textContent   = item.slug;
+  document.getElementById('sweetTitle').textContent = item.msg.title;
+  document.getElementById('sweetBody').textContent  = item.msg.body;
+  document.getElementById('sweetSig').textContent   = item.msg.sig;
+  document.getElementById('sweetPrev').disabled     = currentSweet === 0;
+  document.getElementById('sweetNext').disabled     = currentSweet === CLOUD_ITEMS.length - 1;
+  sweetDots.querySelectorAll('.sweet-dot').forEach((d, i) => d.classList.toggle('active', i === currentSweet));
+}
+
+document.getElementById('sweetClose').addEventListener('click', () => sweetOverlay.classList.remove('open'));
+sweetOverlay.addEventListener('click', e => { if (e.target === sweetOverlay) sweetOverlay.classList.remove('open'); });
+document.getElementById('sweetPrev').addEventListener('click', () => { if (currentSweet > 0) { currentSweet--; renderSweet(); } });
+document.getElementById('sweetNext').addEventListener('click', () => { if (currentSweet < CLOUD_ITEMS.length - 1) { currentSweet++; renderSweet(); } });
+
+
+
+
+/* ── DAY PICKER ── */
+const MONTHS = [
+  { name: 'March 2026',  year: 2026, month: 2, days: 31 },
+  { name: 'April 2026',  year: 2026, month: 3, days: 30 },
+  { name: 'May 2026',    year: 2026, month: 4, days: 31 },
+  { name: 'June 2026',   year: 2026, month: 5, days: 30 },
+];
+
+const HIGHLIGHTS = {
+  0: { 7:'mar-sat1',  8:'mar-sun1', 14:'mar-sat2', 15:'mar-sun2', 21:'mar-sat3', 22:'mar-sun3', 28:'mar-sat4', 29:'mar-sun4' },
+  1: { 4:'apr-sat1',  5:'apr-sun1', 11:'apr-sat2', 12:'apr-sun2', 18:'apr-sat3', 19:'apr-sun3', 25:'apr-sat4', 26:'apr-sun4' },
+  2: { 2:'may-sat1',  3:'may-sun1',  9:'may-sat2', 10:'may-sun2', 16:'may-sat3', 17:'may-sun3', 23:'may-sat4', 24:'may-sun4' },
+  3: { 6:'jun-sat1',  7:'jun-sun1', 13:'jun-sat2', 14:'jun-sun2', 20:'jun-sat3', 21:'jun-sun3', 27:'jun-sat4', 28:'jun-sun4' },
+};
+
+let activeMonthIdx = 0;
+let pickedDay = null;
+
+function renderCalendar(mi) {
+  const m = MONTHS[mi];
+  document.getElementById('calMonthLabel').textContent = m.name;
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+  const firstDow = (new Date(m.year, m.month, 1).getDay() + 6) % 7;
+  const hl = HIGHLIGHTS[mi];
+  for (let i = 0; i < firstDow; i++) {
+    const e = document.createElement('div');
+    e.className = 'mini-cal-day empty';
+    grid.appendChild(e);
+  }
+  for (let d = 1; d <= m.days; d++) {
+    const dow = (firstDow + d - 1) % 7;
+    const isSat = dow === 5, isSun = dow === 6;
+    const dayKey = hl[d];
+    const cell = document.createElement('div');
+    let cls = 'mini-cal-day';
+    if (isSat) cls += ' sat';
+    if (isSun) cls += ' sun';
+    if (dayKey) {
+      cls += ' highlight';
+      if (pickedDay === dayKey) cls += ' cal-picked';
+      cell.onclick = () => pickDay(dayKey);
+      cell.dataset.day = dayKey;
+    }
+    cell.className = cls;
+    cell.innerHTML = d + (dayKey ? '<span class="cal-dot"></span>' : '');
+    grid.appendChild(cell);
+  }
+}
+
+function switchMonth(mi) {
+  activeMonthIdx = mi;
+  document.querySelectorAll('.cal-tab').forEach((t, i) => t.classList.toggle('active', i === mi));
+  renderCalendar(mi);
+  document.querySelectorAll('.month-block').forEach((b, i) => b.classList.toggle('hidden', i !== mi));
+}
+
+document.getElementById('calTabs').addEventListener('click', e => {
+  const tab = e.target.closest('.cal-tab');
+  if (!tab) return;
+  switchMonth(parseInt(tab.dataset.mi));
+});
+
+renderCalendar(0);
+
+const dayData = {
+  'mar-sat1':{ label:"Saturday, March 7th — let's do it! 🎉", weather:"Around 9°C with a light chance of snow — cold, crisp, and honestly kind of magical on a trail.", outfit:"Warm layers are key — a thick jacket, thermal base layer, and waterproof boots. The cold makes the coffee taste even better at the end." },
+  'mar-sun1':{ label:"Sunday, March 8th — perfect! 🌤️", weather:"Around 11°C and partly cloudy — a little warmer and a great day to be outside.", outfit:"Dress in layers you can peel off as you warm up. A good jacket, comfy hiking shoes, and maybe a beanie just in case." },
+  'mar-sat2':{ label:"Saturday, March 14th — sounds great! 🌥️", weather:"Around 7°C and mostly cloudy — cool and quiet on the trail.", outfit:"Layer up well — a windproof jacket, warm mid-layer, and sturdy boots. Gloves wouldn't hurt either." },
+  'mar-sun2':{ label:"Sunday, March 15th — amazing choice! 🌞", weather:"Around 13°C with sunny spells — one of the nicer March days.", outfit:"A medium jacket over a base layer. The sun will warm you up on the climb." },
+  'mar-sat3':{ label:"Saturday, March 21st — marked in my calendar! 🌤️", weather:"Around 10°C and partly cloudy — spring is sneaking in.", outfit:"A light-to-medium jacket, comfortable shoes, and a scarf for the breezy top." },
+  'mar-sun3':{ label:"Sunday, March 22nd — the best March day! ☀️", weather:"Around 15°C and clear — the warmest and brightest March option.", outfit:"Breathable jacket, hiking shoes, and sunglasses. Spring is officially arriving." },
+  'mar-sat4':{ label:"Saturday, March 28th — love it! 🌤️", weather:"Around 12°C and partly cloudy — a gentle, easy day.", outfit:"A light jacket and comfortable layers will do perfectly." },
+  'mar-sun4':{ label:"Sunday, March 29th — wonderful! ☀️", weather:"Around 14°C and sunny — late March feeling springlike.", outfit:"Light layers and good shoes. Pack one extra layer for the breezy summit." },
+  'apr-sat1':{ label:"Saturday, April 4th — beautiful choice! 🌸", weather:"Around 13°C with a spring breeze — the trail will be alive with colour.", outfit:"A light jacket over a t-shirt, comfy hiking shoes, and sunglasses." },
+  'apr-sun1':{ label:"Sunday, April 5th — gorgeous day! ☀️", weather:"Around 16°C and warm — one of the first truly warm days.", outfit:"Light layers, breathable clothing, and good shoes. You'll be warm at the top." },
+  'apr-sat2':{ label:"Saturday, April 11th — yes please! 🌤️", weather:"Around 14°C and partly cloudy — a lovely mid-April day.", outfit:"A light jacket you can tie around your waist, comfy trousers, hiking shoes." },
+  'apr-sun2':{ label:"Sunday, April 12th — perfect spring day! ☀️", weather:"Around 17°C and clear — genuinely lovely trail weather.", outfit:"Breathable layers, good shoes, sunscreen. It'll feel like a treat." },
+  'apr-sat3':{ label:"Saturday, April 18th — great pick! 🌸", weather:"Around 15°C and breezy — fresh spring air and green everywhere.", outfit:"A light windproof jacket, comfortable clothing, and sturdy shoes." },
+  'apr-sun3':{ label:"Sunday, April 19th — stunning day ahead! ☀️", weather:"Around 18°C and sunny — a proper warm spring day.", outfit:"Light breathable clothing and comfortable shoes. Don't forget sunscreen and water." },
+  'apr-sat4':{ label:"Saturday, April 25th — wonderful! 🌤️", weather:"Around 16°C — the tail of April is glorious hiking weather.", outfit:"Light layers and comfortable hiking shoes. Should be a really pleasant day." },
+  'apr-sun4':{ label:"Sunday, April 26th — dreamy day! ☀️", weather:"Around 19°C and beautiful — almost summer-like by late April.", outfit:"Breathable comfortable clothing and good shoes. Sunscreen is a must." },
+  'may-sat1':{ label:"Saturday, May 2nd — let's go! 🌼", weather:"Around 18°C and bright — May days on the trail are genuinely magical.", outfit:"Light clothing, a thin jacket or hoodie, good hiking shoes, and sunscreen." },
+  'may-sun1':{ label:"Sunday, May 3rd — gorgeous! ☀️", weather:"Around 20°C and stunning — one of the best hiking days of the year.", outfit:"Light summer layers, sunscreen, sunglasses, and plenty of water." },
+  'may-sat2':{ label:"Saturday, May 9th — beautiful! 🌤️", weather:"Around 17°C — a classic beautiful May day.", outfit:"Sunscreen, water, good shoes. A thin jacket for the summit." },
+  'may-sun2':{ label:"Sunday, May 10th — perfect day! ☀️", weather:"Around 21°C — warm and bright.", outfit:"Summer-light clothing, sunscreen, sunglasses, and water. Pure hiking bliss." },
+  'may-sat3':{ label:"Saturday, May 16th — spring perfection! 🌸", weather:"Around 19°C — green hills, warm air, and perfect views.", outfit:"Light layers, breathable clothes, and sunscreen. You'll be glowing at the top." },
+  'may-sun3':{ label:"Sunday, May 17th — yes, this one! ☀️", weather:"Around 22°C — warm, sunny, and genuinely stunning.", outfit:"Light summer clothing, sunscreen, water, and sunglasses." },
+  'may-sat4':{ label:"Saturday, May 23rd — love this day! 🌤️", weather:"Around 20°C — late May is absolutely beautiful on a trail.", outfit:"Comfortable summer layers, sunscreen, and plenty of water for the hike." },
+  'may-sun4':{ label:"Sunday, May 24th — the best day! ☀️", weather:"Around 23°C — warm, clear, and perfect.", outfit:"Light summer clothing, sun protection, and water. This is what hiking days are made for." },
+  'jun-sat1':{ label:"Saturday, June 6th — summer vibes! ☀️", weather:"Around 22°C — summer has arrived on the trail.", outfit:"Light summer clothes, strong sunscreen, sunglasses, and lots of water." },
+  'jun-sun1':{ label:"Sunday, June 7th — glorious! 🌞", weather:"Around 25°C and stunning — a summer day to remember.", outfit:"Lightest comfortable outfit, sunscreen, a hat, and water." },
+  'jun-sat2':{ label:"Saturday, June 13th — perfect summer day! ☀️", weather:"Around 23°C and warm — summer in full swing.", outfit:"Light clothing, sunscreen, a hat, and water. Early start recommended." },
+  'jun-sun2':{ label:"Sunday, June 14th — dream day! 🌞", weather:"Around 26°C — genuinely beautiful summer weather.", outfit:"Lightest clothes, serious sunscreen, a hat, and lots of water." },
+  'jun-sat3':{ label:"Saturday, June 20th — solstice eve hike! 🌞", weather:"Around 24°C — the eve of the longest day, so much golden light.", outfit:"Light summer layers, sunscreen, a hat, and water. The views will be unforgettable." },
+  'jun-sun3':{ label:"Sunday, June 21st — solstice hike! ☀️", weather:"Around 25°C and clear — the longest day of the year.", outfit:"Light breathable everything, sunscreen, hat, and water." },
+  'jun-sat4':{ label:"Saturday, June 27th — beautiful end of June! ☀️", weather:"Around 24°C — warm and golden.", outfit:"Light summer outfit, sunscreen, a hat, and water." },
+  'jun-sun4':{ label:"Sunday, June 28th — what a day! 🌞", weather:"Around 26°C and glorious — the last great June weekend.", outfit:"Most comfortable summer outfit, sun protection, and plenty of water." },
+};
+
+function pickDay(d) {
+  pickedDay = d;
+  document.querySelectorAll('.day-card').forEach(card => {
+    const key = card.dataset.day;
+    card.classList.toggle('picked', key === d);
+    card.classList.toggle('faded', key !== d);
+  });
+  const prefix = d.split('-')[0];
+  const targetMi = ['mar','apr','may','jun'].indexOf(prefix);
+  if (targetMi !== activeMonthIdx) switchMonth(targetMi);
+  else renderCalendar(activeMonthIdx);
+
+  const data = dayData[d];
+  document.getElementById('dayChosenText').textContent  = data.label;
+  document.getElementById('dayWeatherNote').textContent = data.weather;
+  document.getElementById('outfitText').textContent     = data.outfit;
+
+  const box = document.getElementById('dayChosen');
+  box.classList.add('visible');
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  startCountdown(d);
+}
+
+function undayPick() {
+  pickedDay = null;
+  document.querySelectorAll('.day-card').forEach(card => card.classList.remove('picked','faded'));
+  renderCalendar(activeMonthIdx);
+  document.getElementById('dayChosen').classList.remove('visible');
+  // Reset confirm button
+  const btn = document.getElementById('dayConfirmBtn');
+  btn.classList.remove('sent');
+  btn.textContent = '✓ Confirm this day';
+  stopCountdown();
+}
+
+function confirmDay() {
+  if (!pickedDay) return;
+  const data = dayData[pickedDay];
+  const btn  = document.getElementById('dayConfirmBtn');
+
+  // Build mailto link
+  const to      = 'YOUR_EMAIL@gmail.com'; // ← replace with your email
+  const subject = encodeURIComponent(`📅 She said yes! — ${data.label}`);
+  const body    = encodeURIComponent(
+    `She confirmed the date!\n\n` +
+    `📅 ${data.label}\n\n` +
+    `🌤️ Weather: ${data.weather}\n\n` +
+    `🧥 What to wear: ${data.outfit}\n\n` +
+    `Sent from zasvar.site 🌸`
+  );
+
+  window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+
+  // Update button to confirmed state
+  btn.classList.add('sent');
+  btn.textContent = '🎉 Sent! See you then';
+
+  // Trigger confetti
+  if (typeof window.fireConfetti === 'function') window.fireConfetti();
+}
+
+
+/* ── COUNTDOWN ENGINE ── */
+const DAY_DATES = {
+  'mar-sat1': [2026,2,7],  'mar-sun1': [2026,2,8],
+  'mar-sat2': [2026,2,14], 'mar-sun2': [2026,2,15],
+  'mar-sat3': [2026,2,21], 'mar-sun3': [2026,2,22],
+  'mar-sat4': [2026,2,28], 'mar-sun4': [2026,2,29],
+  'apr-sat1': [2026,3,4],  'apr-sun1': [2026,3,5],
+  'apr-sat2': [2026,3,11], 'apr-sun2': [2026,3,12],
+  'apr-sat3': [2026,3,18], 'apr-sun3': [2026,3,19],
+  'apr-sat4': [2026,3,25], 'apr-sun4': [2026,3,26],
+  'may-sat1': [2026,4,2],  'may-sun1': [2026,4,3],
+  'may-sat2': [2026,4,9],  'may-sun2': [2026,4,10],
+  'may-sat3': [2026,4,16], 'may-sun3': [2026,4,17],
+  'may-sat4': [2026,4,23], 'may-sun4': [2026,4,24],
+  'jun-sat1': [2026,5,6],  'jun-sun1': [2026,5,7],
+  'jun-sat2': [2026,5,13], 'jun-sun2': [2026,5,14],
+  'jun-sat3': [2026,5,20], 'jun-sun3': [2026,5,21],
+  'jun-sat4': [2026,5,27], 'jun-sun4': [2026,5,28],
+};
+
+let cdInterval = null;
+let cdPrev = { d:'--', h:'--', m:'--', s:'--' };
+
+function startCountdown(dayKey) {
+  clearInterval(cdInterval);
+  const entry = DAY_DATES[dayKey];
+  if (!entry) return;
+
+  // Target = midnight (00:00:00) of the chosen day
+  const [yr, mo, dy] = entry;
+  const target = new Date(yr, mo, dy, 0, 0, 0).getTime();
+
+  function tick() {
+    const now  = Date.now();
+    const diff = target - now;
+
+    if (diff <= 0) {
+      // It's today (or passed)
+      setCD('0','0','0','0');
+      document.getElementById('cdToday').style.display = 'block';
+      document.getElementById('countdownUnits').style.opacity = '0.25';
+      clearInterval(cdInterval);
+      return;
+    }
+
+    document.getElementById('cdToday').style.display = 'none';
+    document.getElementById('countdownUnits').style.opacity = '1';
+
+    const totalSecs = Math.floor(diff / 1000);
+    const days  = Math.floor(totalSecs / 86400);
+    const hours = Math.floor((totalSecs % 86400) / 3600);
+    const mins  = Math.floor((totalSecs % 3600) / 60);
+    const secs  = totalSecs % 60;
+
+    setCD(
+      String(days),
+      String(hours).padStart(2,'0'),
+      String(mins).padStart(2,'0'),
+      String(secs).padStart(2,'0')
+    );
+  }
+
+  function setCD(d, h, m, s) {
+    animateDigit('cdDays',  'cdDaysBox',  cdPrev.d, d);
+    animateDigit('cdHours', 'cdHoursBox', cdPrev.h, h);
+    animateDigit('cdMins',  'cdMinsBox',  cdPrev.m, m);
+    animateDigit('cdSecs',  'cdSecsBox',  cdPrev.s, s);
+    cdPrev = { d, h, m, s };
+  }
+
+  tick();
+  cdInterval = setInterval(tick, 1000);
+}
+
+function animateDigit(numId, boxId, oldVal, newVal) {
+  if (oldVal === newVal) return;
+  const numEl = document.getElementById(numId);
+  const boxEl = document.getElementById(boxId);
+  numEl.classList.add('flip');
+  boxEl.classList.add('pulse');
+  setTimeout(() => {
+    numEl.textContent = newVal;
+    numEl.classList.remove('flip');
+    boxEl.classList.remove('pulse');
+  }, 200);
+}
+
+function stopCountdown() {
+  clearInterval(cdInterval);
+  cdPrev = { d:'--', h:'--', m:'--', s:'--' };
+  ['cdDays','cdHours','cdMins','cdSecs'].forEach(id => {
+    document.getElementById(id).textContent = '--';
+  });
+  document.getElementById('cdToday').style.display = 'none';
+  document.getElementById('countdownUnits').style.opacity = '1';
+}
+
+
+
+
+
+/* ════════════════════════════════════════
+   HIKING GAME ENGINE
+════════════════════════════════════════ */
+(function(){
+  const canvas  = document.getElementById('gameCanvas');
+  if (!canvas) return;
+  const ctx     = canvas.getContext('2d');
+  const overlay = document.getElementById('gameOverlay');
+  const oIcon   = document.getElementById('gameOverIcon');
+  const oTitle  = document.getElementById('gameOverTitle');
+  const oSub    = document.getElementById('gameOverSub');
+  const oBtn    = document.getElementById('gameStartBtn');
+
+  /* ── sizing ── */
+  let W = 0, H = 0, GROUND = 0;
+  function resize() {
+    W = canvas.width  = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+    GROUND = Math.round(H * 0.76);
+  }
+  new ResizeObserver(resize).observe(canvas);
+  resize();
+
+  /* ── constants ── */
+  const GRAV    = 0.55;
+  const JUMP_F  = -12.5;
+  const SPD     = 2.6;
+  const TRAIL   = 3800;
+
+  /* ── state ── */
+  let state = 'idle', lives, petals, total, dist, camX, invTimer, tick, raf;
+
+  /* ── world objects (all x/y in WORLD coords) ── */
+  let platforms, rocks, flowers, particles, trees, goalX;
+
+  /* ── player (world coords) ── */
+  const PL = { x:0, y:0, vy:0, w:26, h:36, onGround:false, facing:1, frame:0, ftick:0 };
+
+  /* ── input ── */
+  const K = {};
+  document.addEventListener('keydown', e => {
+    K[e.code] = true;
+    if (['Space','ArrowUp','ArrowLeft','ArrowRight','KeyA','KeyD','KeyW'].includes(e.code))
+      e.preventDefault();
+  });
+  document.addEventListener('keyup', e => { K[e.code] = false; });
+
+  /* d-pad */
+  ;['dpadLeft','dpadRight','dpadJump'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const code = ['ArrowLeft','ArrowRight','ArrowUp'][i];
+    const on  = e => { e.preventDefault(); K[code] = true;  };
+    const off = e => { e.preventDefault(); K[code] = false; };
+    el.addEventListener('touchstart', on,  {passive:false});
+    el.addEventListener('touchend',   off, {passive:false});
+    el.addEventListener('touchcancel',off, {passive:false});
+    el.addEventListener('mousedown',  ()  => K[code] = true);
+    el.addEventListener('mouseup',    ()  => K[code] = false);
+    el.addEventListener('mouseleave', ()  => K[code] = false);
+  });
+
+  /* ── helpers ── */
+  function overlap(ax,ay,aw,ah, bx,by,bw,bh) {
+    return ax < bx+bw && ax+aw > bx && ay < by+bh && ay+ah > by;
+  }
+  function s2w(sx) { return sx + camX; }   // screen x → world x
+  function w2s(wx) { return wx - camX; }   // world x → screen x
+
+  /* ── world gen ── */
+  function genWorld() {
+    platforms = []; rocks = []; flowers = []; particles = []; trees = [];
+
+    /* main ground */
+    platforms.push({ x:0, y:GROUND, w:TRAIL+300, h:80, ground:true });
+
+    /* elevated platforms — evenly spaced, varied heights */
+    const gaps = [280,380,460,560,640,740,820,920,1000,1100,
+                  1180,1280,1360,1460,1560,1660,1760,1860,1960,2060,
+                  2160,2260,2360,2460,2600,2720,2840,2960,3080,3200,3360,3520];
+    gaps.forEach((gx, i) => {
+      const pw = 90 + (i%3)*20;
+      const ph = GROUND - 50 - (i%5)*18;
+      platforms.push({ x:gx, y:ph, w:pw, h:14, ground:false });
+    });
+
+    /* rocks on ground — never overlapping flowers */
+    const rockXs = [180,340,500,660,860,1040,1220,1420,1600,1800,
+                    1980,2180,2380,2580,2780,2980,3180,3380,3580];
+    rockXs.forEach(rx => {
+      const sz = 16 + Math.random()*14;
+      rocks.push({ x:rx, y:GROUND-sz, w:sz*1.1, h:sz });
+    });
+
+    /* flowers: one per elevated platform + scattered on ground */
+    platforms.forEach((p, i) => {
+      if (i === 0) {
+        for (let fx = 120; fx < TRAIL-80; fx += 140 + Math.floor(Math.random()*80)) {
+          const near = rocks.some(r => Math.abs(r.x - fx) < 55);
+          if (!near) flowers.push({ x:fx, y:p.y-26, done:false, bob:Math.random()*Math.PI*2 });
+        }
+      } else {
+        flowers.push({ x:p.x+p.w/2, y:p.y-22, done:false, bob:Math.random()*Math.PI*2 });
+      }
+    });
+    total = flowers.length;
+
+    /* bg trees */
+    for (let tx = 0; tx < TRAIL+200; tx += 70 + Math.floor(Math.random()*50))
+      trees.push({ x:tx, h:45+Math.random()*55, w:22+Math.random()*14, dark:Math.random()>.5 });
+
+    goalX = TRAIL + 40;
+
+    document.getElementById('petalTotal').textContent = total;
+    document.getElementById('petalCount').textContent = 0;
+    document.getElementById('liveCount').textContent  = 3;
+    document.getElementById('distLabel').textContent  = '0m';
+  }
+
+  function spawnBurst(wx, wy, col, n) {
+    for (let i = 0; i < n; i++)
+      particles.push({ x:wx, y:wy,
+        vx:(Math.random()-.5)*5, vy:-2-Math.random()*4,
+        col, a:1, life:0, max:26+Math.random()*14|0, r:2+Math.random()*2.5 });
+  }
+
+  /* ── reset ── */
+  function resetPL() {
+    PL.x = 100; PL.y = GROUND - PL.h;
+    PL.vy = 0; PL.onGround = true;
+    camX = 0; invTimer = 90;
+  }
+
+  /* ── public start ── */
+  window.gameStart = function() {
+    if (!W) resize();
+    state = 'playing'; lives = 3; petals = 0; dist = 0; tick = 0;
+    genWorld(); resetPL();
+    overlay.classList.add('hidden');
+    if (raf) cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(loop);
+  };
+
+  function showOver(icon, title, sub, btn) {
+    oIcon.textContent = icon;
+    oTitle.textContent = title;
+    oSub.innerHTML = sub;
+    oBtn.textContent = btn;
+    overlay.classList.remove('hidden');
+  }
+
+  function win() {
+    state = 'win';
+    if (raf) { cancelAnimationFrame(raf); raf = null; }
+    if (typeof window.fireConfetti === 'function') window.fireConfetti();
+    overlay.classList.remove('hidden');
+    oIcon.textContent=''; oTitle.textContent=''; oSub.innerHTML='';
+    var W=document.createElement('div'); W.className='win-locket-wrap';
+    var t1=document.createElement('div'); t1.className='win-locket-title'; t1.textContent='Every petal collected \uD83C\uDF38';
+    var t2=document.createElement('div'); t2.className='win-locket-sub'; t2.textContent='Something is waiting for you at the summit.';
+    var lk=document.createElement('div'); lk.className='win-locket'; lk.title='Open'; lk.onclick=function(){openSummit();};
+    lk.innerHTML='<svg viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="lbg" cx="50%" cy="35%" r="65%"><stop offset="0%" stop-color="#ffe899"/><stop offset="50%" stop-color="#d4920c"/><stop offset="100%" stop-color="#8a5c08"/></radialGradient><radialGradient id="lface" cx="50%" cy="40%" r="55%"><stop offset="0%" stop-color="#1a0c30"/><stop offset="100%" stop-color="#0a0618"/></radialGradient><filter id="lglow"><feGaussianBlur stdDeviation="2.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><ellipse cx="45" cy="8" rx="10" ry="5" fill="none" stroke="#c8900c" stroke-width="2.5"/><ellipse cx="45" cy="52" rx="34" ry="36" fill="url(#lbg)"/><ellipse cx="45" cy="52" rx="30" ry="32" fill="url(#lface)"/><ellipse cx="45" cy="52" rx="30" ry="32" fill="none" stroke="#d4a030" stroke-width="1.2" opacity=".6"/><ellipse cx="45" cy="52" rx="22" ry="24" fill="#1e0a38" opacity=".8"/><clipPath id="lcp"><ellipse cx="45" cy="52" rx="22" ry="24"/></clipPath><g clip-path="url(#lcp)" filter="url(#lglow)"><rect x="23" y="28" width="44" height="48" fill="#1a0830"/><rect x="23" y="52" width="44" height="24" fill="#2a1040" opacity=".7"/><ellipse cx="45" cy="64" rx="24" ry="10" fill="#ff6020" opacity=".45"/><ellipse cx="45" cy="62" rx="16" ry="6" fill="#ffb040" opacity=".55"/><circle cx="45" cy="56" r="7" fill="#ffdd60" opacity=".9"/><circle cx="45" cy="56" r="4" fill="#fff8c0"/><polygon points="23,76 35,52 47,76" fill="#2d1850"/><polygon points="33,76 47,48 61,76" fill="#3a2060"/><polygon points="51,76 63,56 75,76" fill="#2d1850"/><g fill="#1a0c28"><circle cx="41" cy="68" r="2.2"/><rect x="39.8" y="70" width="2.4" height="5" rx="1"/><circle cx="48" cy="68" r="2"/><rect x="46.8" y="70" width="2.4" height="5" rx="1"/></g><circle cx="28" cy="35" r=".9" fill="#fff" opacity=".9"/><circle cx="38" cy="32" r=".7" fill="#fff" opacity=".7"/><circle cx="55" cy="33" r=".8" fill="#fff" opacity=".8"/><circle cx="62" cy="30" r=".6" fill="#fff" opacity=".6"/></g><ellipse cx="45" cy="52" rx="34" ry="36" fill="none" stroke="#ffe090" stroke-width=".8" opacity=".55"/><ellipse cx="38" cy="38" rx="6" ry="3" fill="rgba(255,255,220,.12)" transform="rotate(-30 38 38)"/><rect x="42" y="15" width="6" height="6" rx="3" fill="#c8900c"/><rect x="42.5" y="85" width="5" height="3" rx="1.5" fill="#b07c0a"/></svg>';
+    var hint=document.createElement('div'); hint.className='win-locket-hint'; hint.textContent='tap to open';
+    W.appendChild(t1); W.appendChild(t2); W.appendChild(lk); W.appendChild(hint); oSub.appendChild(W);
+    oBtn.textContent='Play again \uD83E\uDDD7';
+  }
+
+  /* ── loop ── */
+  function loop() {
+    if (state !== 'playing') return;
+    raf = requestAnimationFrame(loop);
+    tick++;
+    update();
+    draw();
+  }
+
+  function update() {
+    const L = K['ArrowLeft']  || K['KeyA'];
+    const R = K['ArrowRight'] || K['KeyD'];
+    const J = K['ArrowUp']    || K['KeyW'] || K['Space'];
+
+    /* movement in world coords */
+    if (L) { PL.x -= SPD; PL.facing = -1; }
+    if (R) { PL.x += SPD; PL.facing =  1; }
+    if (L||R) { if (++PL.ftick > 7) { PL.frame = (PL.frame+1)%4; PL.ftick = 0; } }
+    else PL.frame = 0;
+
+    if (J && PL.onGround) { PL.vy = JUMP_F; PL.onGround = false; }
+    PL.vy = Math.min(PL.vy + GRAV, 18);
+    PL.y += PL.vy;
+    PL.onGround = false;
+    if (PL.x < 0) PL.x = 0;
+
+    /* platform collision — all in world coords */
+    for (const p of platforms) {
+      if (!overlap(PL.x, PL.y, PL.w, PL.h, p.x, p.y, p.w, p.h)) continue;
+      /* landing on top */
+      const prevBottom = PL.y + PL.h - PL.vy;
+      if (PL.vy >= 0 && prevBottom <= p.y + 6) {
+        PL.y = p.y - PL.h;
+        PL.vy = 0;
+        PL.onGround = true;
+      }
+    }
+
+    /* fell off screen */
+    if (PL.y > H + 40) { die(); return; }
+
+    /* camera — smooth follow, clamped */
+    const target = PL.x - W * 0.30;
+    camX += (target - camX) * 0.18;
+    if (camX < 0) camX = 0;
+
+    /* distance */
+    dist = Math.max(dist, (PL.x / 8)|0);
+    document.getElementById('distLabel').textContent = dist + 'm';
+
+    /* rock collision */
+    if (invTimer <= 0) {
+      for (const r of rocks) {
+        if (overlap(PL.x+3, PL.y+6, PL.w-6, PL.h-6, r.x, r.y, r.w, r.h)) { die(); return; }
+      }
+    }
+    if (invTimer > 0) invTimer--;
+
+    /* flower pickup */
+    for (const f of flowers) {
+      if (f.done) continue;
+      if (overlap(PL.x, PL.y, PL.w, PL.h, f.x-14, f.y-14, 28, 28)) {
+        f.done = true; petals++;
+        document.getElementById('petalCount').textContent = petals;
+        spawnBurst(f.x, f.y, '#ffb3ce', 9);
+      }
+    }
+
+    /* particles */
+    particles = particles.filter(p => p.life < p.max);
+    for (const p of particles) {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.2;
+      p.a = 1 - p.life/p.max; p.life++;
+    }
+
+    /* goal */
+    if (PL.x >= goalX) {
+      if (petals >= total) win();
+      else {
+        state = 'dead'; if (raf) { cancelAnimationFrame(raf); raf = null; }
+        showOver('\uD83C\uDF38','Almost there!',
+          `You reached the end with ${petals}/${total} petals. Head back for the rest!`,
+          'Try again \uD83E\uDD7E');
+      }
+    }
+  }
+
+  function die() {
+    lives--;
+    document.getElementById('liveCount').textContent = lives;
+    spawnBurst(PL.x, PL.y, '#ff6b9d', 12);
+    if (lives <= 0) {
+      state = 'dead'; if (raf) { cancelAnimationFrame(raf); raf = null; }
+      showOver('\uD83D\uDE22','The trail got tough\u2026',
+        'You ran out of lives. The petals are still waiting!','Try again \uD83E\uDD7E');
+    } else {
+      resetPL();
+    }
+  }
+
+  /* ── draw — everything converted to screen with w2s() ── */
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    /* sky */
+    const sky = ctx.createLinearGradient(0,0,0,H);
+    sky.addColorStop(0,'#1a0520'); sky.addColorStop(1,'#2d0a3a');
+    ctx.fillStyle = sky; ctx.fillRect(0,0,W,H);
+
+    /* stars */
+    ctx.fillStyle = 'rgba(255,255,255,.5)';
+    [[.07,.07],[.2,.04],[.36,.1],[.5,.05],[.65,.08],[.8,.04],[.93,.11]].forEach(([fx,fy]) => {
+      ctx.beginPath(); ctx.arc(fx*W, fy*H, 1.2, 0, Math.PI*2); ctx.fill();
+    });
+
+    /* trees — parallax at 0.3 */
+    for (const t of trees) {
+      const sx = w2s(t.x) * 0.3 + W * 0.7 * (t.x / (TRAIL+200)); // proper parallax
+      const sx2 = t.x - camX * 0.35; // simpler: just slow scroll
+      if (sx2 + t.w < 0 || sx2 > W) continue;
+      ctx.fillStyle = '#3a1040';
+      ctx.fillRect(sx2+t.w/2-3, GROUND-t.h*.4, 6, t.h*.4);
+      ctx.fillStyle = t.dark ? '#2a0830' : '#3d0e40';
+      ctx.beginPath(); ctx.arc(sx2+t.w/2, GROUND-t.h*.52, t.w/2, 0, Math.PI*2); ctx.fill();
+    }
+
+    /* ground */
+    ctx.fillStyle = '#3d1828'; ctx.fillRect(0, GROUND, W, H-GROUND);
+    ctx.fillStyle = '#2a1020'; ctx.fillRect(0, GROUND+16, W, H-GROUND-16);
+    ctx.fillStyle = '#c06080'; ctx.fillRect(0, GROUND-4, W, 8);
+
+    /* platforms */
+    for (const p of platforms) {
+      if (p.ground) continue;
+      const sx = w2s(p.x);
+      if (sx + p.w < 0 || sx > W) continue;
+      ctx.fillStyle = '#7a2060';
+      ctx.beginPath(); ctx.roundRect(sx, p.y, p.w, p.h, 4); ctx.fill();
+      ctx.fillStyle = '#c06080'; ctx.fillRect(sx, p.y, p.w, 4);
+    }
+
+    /* rocks */
+    for (const r of rocks) {
+      const sx = w2s(r.x);
+      if (sx + r.w < 0 || sx > W) continue;
+      ctx.fillStyle = '#604050';
+      ctx.beginPath(); ctx.ellipse(sx+r.w/2, r.y+r.h/2, r.w/2, r.h/2, 0, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#7a5870';
+      ctx.beginPath(); ctx.ellipse(sx+r.w/2-2, r.y+r.h/2-3, r.w/4, r.h/4, -.4, 0, Math.PI*2); ctx.fill();
+    }
+
+    /* flowers */
+    for (const f of flowers) {
+      if (f.done) continue;
+      const sx = w2s(f.x);
+      if (sx < -20 || sx > W+20) continue;
+      drawFlower(sx, f.y + Math.sin(tick*.06 + f.bob)*3);
+    }
+
+    /* particles */
+    for (const p of particles) {
+      ctx.save(); ctx.globalAlpha = p.a; ctx.fillStyle = p.col;
+      ctx.beginPath(); ctx.arc(w2s(p.x), p.y, p.r, 0, Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+
+    /* goal flag */
+    const gsx = w2s(goalX);
+    if (gsx > -20 && gsx < W+20) {
+      ctx.fillStyle = '#8b6914'; ctx.fillRect(gsx, GROUND-72, 4, 72);
+      ctx.fillStyle = '#ffb3ce';
+      ctx.beginPath(); ctx.moveTo(gsx+4,GROUND-72); ctx.lineTo(gsx+30,GROUND-60);
+      ctx.lineTo(gsx+4,GROUND-46); ctx.closePath(); ctx.fill();
+      ctx.font = '22px serif'; ctx.textAlign = 'center';
+      ctx.fillText('\uD83D\uDC90', gsx+2, GROUND-78);
+    }
+
+    /* player */
+    drawPlayer();
+
+    /* invincibility flash */
+    if (invTimer > 0 && (invTimer/5|0)%2 === 0) {
+      ctx.save(); ctx.globalAlpha = .28; ctx.fillStyle = '#fff';
+      ctx.fillRect(w2s(PL.x), PL.y, PL.w, PL.h); ctx.restore();
+    }
+  }
+
+  function drawFlower(sx, sy) {
+    ctx.save(); ctx.translate(sx, sy); ctx.rotate(tick*.025);
+    for (let i = 0; i < 5; i++) {
+      ctx.save(); ctx.rotate(i/5*Math.PI*2);
+      ctx.fillStyle = i%2===0 ? '#ffb3ce' : '#ffd6ec';
+      ctx.beginPath(); ctx.ellipse(0,-7,4,7,0,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+    ctx.fillStyle = '#ffe066'; ctx.beginPath(); ctx.arc(0,0,3,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawPlayer() {
+    const sx = w2s(PL.x), sy = PL.y, f = PL.facing;
+    ctx.save(); ctx.translate(sx + PL.w/2, sy + PL.h/2); ctx.scale(f, 1);
+    /* body */ ctx.fillStyle='#e88aac'; ctx.beginPath(); ctx.roundRect(-10,-8,20,18,4); ctx.fill();
+    /* legs */ const ls = Math.sin(PL.frame*Math.PI/2)*5;
+    ctx.fillStyle='#b05070';
+    ctx.fillRect(-8, 9, 7, 10+(PL.onGround?ls:0));
+    ctx.fillRect( 1, 9, 7, 10-(PL.onGround?ls:0));
+    /* head */ ctx.fillStyle='#f5d5a0'; ctx.beginPath(); ctx.arc(0,-14,9,0,Math.PI*2); ctx.fill();
+    /* hair */ ctx.fillStyle='#3a2010'; ctx.beginPath(); ctx.arc(0,-18,9,Math.PI,0); ctx.fill();
+    /* eye  */ ctx.fillStyle='#222'; ctx.beginPath(); ctx.arc(4,-14,2,0,Math.PI*2); ctx.fill();
+    /* pack */ ctx.fillStyle='#c084fc'; ctx.beginPath(); ctx.roundRect(8,-6,8,14,3); ctx.fill();
+    ctx.restore();
+  }
+
+  /* initial static frame */
+  genWorld(); draw();
+})();
+
+
+
+/* ── CONFETTI ENGINE ── */
+(function(){
+  const canvas = document.getElementById('confettiCanvas');
+  const ctx    = canvas.getContext('2d');
+  let W, H, pieces = [], animId = null;
+
+  function resize(){
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const COLORS = [
+    '#ff8cc4','#ffb3d9','#ffd6ec',   // pinks
+    '#a8d8ff','#d6eeff',             // light blues
+    '#fff0a0','#ffe066',             // yellows
+    '#b8f0c8','#7ee8a2',             // greens
+    '#e8b4ff','#d480ff',             // purples
+  ];
+
+  function Piece(fromX){
+    this.x  = fromX !== undefined ? fromX : W * Math.random();
+    this.y  = -18;
+    this.w  = 7 + Math.random() * 9;
+    this.h  = 5 + Math.random() * 6;
+    this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+    this.vx = (Math.random() - 0.5) * 5;
+    this.vy = 2.5 + Math.random() * 4;
+    this.angle  = Math.random() * Math.PI * 2;
+    this.spin   = (Math.random() - 0.5) * 0.22;
+    this.sway   = (Math.random() - 0.5) * 0.08;
+    this.shape  = Math.random() < 0.35 ? 'circle' : (Math.random() < 0.5 ? 'rect' : 'ribbon');
+    this.opacity= 1;
+    this.life   = 0;
+    this.maxLife= 160 + Math.random() * 80;
+  }
+
+  Piece.prototype.update = function(){
+    this.life++;
+    this.vx += this.sway;
+    this.x  += this.vx;
+    this.y  += this.vy;
+    this.angle += this.spin;
+    if(this.life > this.maxLife * 0.7){
+      this.opacity = 1 - (this.life - this.maxLife * 0.7) / (this.maxLife * 0.3);
+    }
+  };
+
+  Piece.prototype.draw = function(){
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, this.opacity);
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.angle);
+    ctx.fillStyle = this.color;
+    if(this.shape === 'circle'){
+      ctx.beginPath();
+      ctx.arc(0, 0, this.w / 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else if(this.shape === 'ribbon'){
+      ctx.beginPath();
+      ctx.ellipse(0, 0, this.w / 2, this.h / 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillRect(-this.w/2, -this.h/2, this.w, this.h);
+    }
+    ctx.restore();
+  };
+
+  function tick(){
+    ctx.clearRect(0, 0, W, H);
+    pieces = pieces.filter(p => p.life < p.maxLife && p.y < H + 30);
+    pieces.forEach(p => { p.update(); p.draw(); });
+    if(pieces.length) animId = requestAnimationFrame(tick);
+    else { animId = null; ctx.clearRect(0, 0, W, H); }
+  }
+
+  window.fireConfetti = function(){
+    if(animId) cancelAnimationFrame(animId);
+    pieces = [];
+    // Two big bursts from left and right edges, then a shower from top
+    const burst = (n, fromX) => {
+      for(let i = 0; i < n; i++){
+        const p = new Piece(fromX);
+        // Give burst pieces an initial explosive spread
+        p.vy = -(6 + Math.random() * 8);
+        p.vx = (Math.random() - 0.5) * 18;
+        p.y  = H * 0.55;
+        p.maxLife = 200 + Math.random() * 60;
+        pieces.push(p);
+      }
+    };
+    burst(55, W * 0.2);
+    burst(55, W * 0.8);
+    // Shower from top after short delay
+    let showerCount = 0;
+    const shower = setInterval(()=>{
+      for(let i = 0; i < 6; i++) pieces.push(new Piece());
+      if(++showerCount > 18) clearInterval(shower);
+    }, 80);
+    animId = requestAnimationFrame(tick);
+  };
+})();
+
+/* ── BOUQUET CHOOSER ── */
+const BOUQUETS = [
+  {
+    name:'Cherry\nBlossom',
+    note:'Just like you — delicate, beautiful, and worth every step of the trail.',
+    svg:`<svg viewBox="0 0 58 68" xmlns="http://www.w3.org/2000/svg">
+      <line x1="29" y1="64" x2="20" y2="43" stroke="#5a7a3a" stroke-width="1.4" stroke-linecap="round"/>
+      <line x1="29" y1="64" x2="29" y2="38" stroke="#5a7a3a" stroke-width="1.4" stroke-linecap="round"/>
+      <line x1="29" y1="64" x2="38" y2="43" stroke="#5a7a3a" stroke-width="1.4" stroke-linecap="round"/>
+      <line x1="29" y1="64" x2="15" y2="50" stroke="#6a8a4a" stroke-width="1.1" stroke-linecap="round"/>
+      <line x1="29" y1="64" x2="43" y2="48" stroke="#6a8a4a" stroke-width="1.1" stroke-linecap="round"/>
+      <ellipse cx="17" cy="53" rx="5" ry="2.2" fill="#6aab4a" transform="rotate(-30 17 53)" opacity=".85"/>
+      <ellipse cx="41" cy="52" rx="5" ry="2.2" fill="#6aab4a" transform="rotate(30 41 52)" opacity=".85"/>
+      <path d="M20,62 Q29,58 38,62 L36,68 Q29,65 22,68 Z" fill="#e8d0f8"/>
+      <path d="M22,62 Q29,59 36,62 L35,67 Q29,64 23,67 Z" fill="#f4e8ff" opacity=".6"/>
+      <g transform="translate(15,50)">
+        <circle cx="0" cy="0" r="1.8" fill="#ffc8dc"/><circle cx="2.8" cy="-1" r="1.7" fill="#ffb3ce"/>
+        <circle cx="1.2" cy="-3" r="1.7" fill="#ff9ec0"/><circle cx="-1.8" cy="-2" r="1.6" fill="#ffc8dc"/>
+        <circle cx=".5" cy="-1" r="1" fill="#fff5f8"/>
+      </g>
+      <g transform="translate(20,43)">
+        <circle cx="0" cy="0" r="2.1" fill="#ffb3ce"/><circle cx="3.6" cy="-1" r="2" fill="#ff9ec0"/>
+        <circle cx="1.6" cy="-3.8" r="2.1" fill="#ffc8dc"/><circle cx="-2.1" cy="-2.6" r="2" fill="#ffb3ce"/>
+        <circle cx="-2.8" cy=".5" r="1.8" fill="#ff9ec0"/><circle cx=".8" cy="-1" r="1.2" fill="#fff0f6"/>
+      </g>
+      <g transform="translate(29,38)">
+        <circle cx="0" cy="0" r="2.4" fill="#ff85b0"/><circle cx="3.9" cy="-1.1" r="2.2" fill="#ff9ec0"/>
+        <circle cx="1.8" cy="-4.2" r="2.3" fill="#ffb3ce"/><circle cx="-2.3" cy="-2.9" r="2.1" fill="#ff85b0"/>
+        <circle cx="-3.1" cy=".5" r="2.1" fill="#ff9ec0"/><circle cx="1" cy="-1.5" r="1.4" fill="#fff5f8"/>
+      </g>
+      <g transform="translate(38,43)">
+        <circle cx="0" cy="0" r="2.1" fill="#ffc8dc"/><circle cx="3.6" cy="-1" r="2" fill="#ffb3ce"/>
+        <circle cx="1.6" cy="-3.8" r="2.1" fill="#ff9ec0"/><circle cx="-2.1" cy="-2.6" r="2" fill="#ffc8dc"/>
+        <circle cx="-2.8" cy=".5" r="1.8" fill="#ffb3ce"/><circle cx=".8" cy="-1" r="1.2" fill="#fff0f6"/>
+      </g>
+      <g transform="translate(43,48)">
+        <circle cx="0" cy="0" r="1.8" fill="#ff9ec0"/><circle cx="2.8" cy="-1" r="1.7" fill="#ffb3ce"/>
+        <circle cx="1.2" cy="-3" r="1.7" fill="#ffc8dc"/><circle cx="-1.8" cy="-2" r="1.6" fill="#ff9ec0"/>
+        <circle cx=".5" cy="-1" r="1" fill="#fff0f6"/>
+      </g>
+    </svg>`
+  },
+  {
+    name:'Wild\nSunflowers',
+    note:'Bright and warm — just like the day I\'m imagining us having together.',
+    svg:`<svg viewBox="0 0 58 68" xmlns="http://www.w3.org/2000/svg">
+      <line x1="29" y1="64" x2="19" y2="42" stroke="#4a6a20" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="29" y1="64" x2="29" y2="37" stroke="#4a6a20" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="29" y1="64" x2="39" y2="42" stroke="#4a6a20" stroke-width="1.5" stroke-linecap="round"/>
+      <ellipse cx="16" cy="51" rx="5.5" ry="2.2" fill="#68a830" transform="rotate(-38 16 51)" opacity=".85"/>
+      <ellipse cx="42" cy="51" rx="5.5" ry="2.2" fill="#68a830" transform="rotate(38 42 51)" opacity=".85"/>
+      <path d="M20,62 Q29,57 38,62 L36,68 Q29,65 22,68 Z" fill="#b8d840"/>
+      <path d="M22,62 Q29,59 36,62 L35,67 Q29,64 23,67 Z" fill="#d0ea60" opacity=".55"/>
+      <g transform="translate(19,42)">
+        <g fill="#ffc820">
+          <ellipse cx="0" cy="-5" rx="1.8" ry="3.2"/><ellipse cx="3.5" cy="-3.5" rx="1.8" ry="3.2" transform="rotate(45)"/>
+          <ellipse cx="5" cy="0" rx="1.8" ry="3.2" transform="rotate(90)"/><ellipse cx="3.5" cy="3.5" rx="1.8" ry="3.2" transform="rotate(135)"/>
+          <ellipse cx="0" cy="5" rx="1.8" ry="3.2" transform="rotate(180)"/><ellipse cx="-3.5" cy="3.5" rx="1.8" ry="3.2" transform="rotate(225)"/>
+          <ellipse cx="-5" cy="0" rx="1.8" ry="3.2" transform="rotate(270)"/><ellipse cx="-3.5" cy="-3.5" rx="1.8" ry="3.2" transform="rotate(315)"/>
+        </g>
+        <circle cx="0" cy="0" r="3.2" fill="#4a2808"/><circle cx="0" cy="0" r="1.9" fill="#6a3a18" opacity=".7"/>
+      </g>
+      <g transform="translate(29,37)">
+        <g fill="#ffe040">
+          <ellipse cx="0" cy="-6" rx="2.1" ry="3.6"/><ellipse cx="4.2" cy="-4.2" rx="2.1" ry="3.6" transform="rotate(45)"/>
+          <ellipse cx="6" cy="0" rx="2.1" ry="3.6" transform="rotate(90)"/><ellipse cx="4.2" cy="4.2" rx="2.1" ry="3.6" transform="rotate(135)"/>
+          <ellipse cx="0" cy="6" rx="2.1" ry="3.6" transform="rotate(180)"/><ellipse cx="-4.2" cy="4.2" rx="2.1" ry="3.6" transform="rotate(225)"/>
+          <ellipse cx="-6" cy="0" rx="2.1" ry="3.6" transform="rotate(270)"/><ellipse cx="-4.2" cy="-4.2" rx="2.1" ry="3.6" transform="rotate(315)"/>
+        </g>
+        <circle cx="0" cy="0" r="4" fill="#3a1e06"/><circle cx="0" cy="0" r="2.4" fill="#5a2e10" opacity=".7"/>
+      </g>
+      <g transform="translate(39,42)">
+        <g fill="#ffc820">
+          <ellipse cx="0" cy="-5" rx="1.8" ry="3.2"/><ellipse cx="3.5" cy="-3.5" rx="1.8" ry="3.2" transform="rotate(45)"/>
+          <ellipse cx="5" cy="0" rx="1.8" ry="3.2" transform="rotate(90)"/><ellipse cx="3.5" cy="3.5" rx="1.8" ry="3.2" transform="rotate(135)"/>
+          <ellipse cx="0" cy="5" rx="1.8" ry="3.2" transform="rotate(180)"/><ellipse cx="-3.5" cy="3.5" rx="1.8" ry="3.2" transform="rotate(225)"/>
+          <ellipse cx="-5" cy="0" rx="1.8" ry="3.2" transform="rotate(270)"/><ellipse cx="-3.5" cy="-3.5" rx="1.8" ry="3.2" transform="rotate(315)"/>
+        </g>
+        <circle cx="0" cy="0" r="3.2" fill="#4a2808"/><circle cx="0" cy="0" r="1.9" fill="#6a3a18" opacity=".7"/>
+      </g>
+    </svg>`
+  },
+  {
+    name:'Lavender\n& Rose',
+    note:'Soft and lovely — the kind of bouquet you give someone you really, truly care about.',
+    svg:`<svg viewBox="0 0 58 68" xmlns="http://www.w3.org/2000/svg">
+      <line x1="29" y1="64" x2="17" y2="44" stroke="#5a7a3a" stroke-width="1.3" stroke-linecap="round"/>
+      <line x1="29" y1="64" x2="25" y2="38" stroke="#5a7a3a" stroke-width="1.3" stroke-linecap="round"/>
+      <line x1="29" y1="64" x2="33" y2="36" stroke="#5a7a3a" stroke-width="1.3" stroke-linecap="round"/>
+      <line x1="29" y1="64" x2="41" y2="42" stroke="#5a7a3a" stroke-width="1.3" stroke-linecap="round"/>
+      <line x1="29" y1="64" x2="21" y2="51" stroke="#6a8a4a" stroke-width="1" stroke-linecap="round"/>
+      <line x1="29" y1="64" x2="37" y2="51" stroke="#6a8a4a" stroke-width="1" stroke-linecap="round"/>
+      <ellipse cx="14" cy="54" rx="4.5" ry="2" fill="#6aab4a" transform="rotate(-40 14 54)" opacity=".8"/>
+      <ellipse cx="44" cy="52" rx="4.5" ry="2" fill="#6aab4a" transform="rotate(40 44 52)" opacity=".8"/>
+      <path d="M20,62 Q29,57 38,62 L36,68 Q29,65 22,68 Z" fill="#cca0e8"/>
+      <path d="M22,62 Q29,59 36,62 L35,67 Q29,64 23,67 Z" fill="#e0c0f8" opacity=".55"/>
+      <g fill="#a060d0">
+        <ellipse cx="17" cy="48" rx="1.4" ry="2.3"/><ellipse cx="17" cy="44.5" rx="1.2" ry="1.9"/>
+        <ellipse cx="17" cy="41.5" rx="1" ry="1.5"/>
+        <ellipse cx="21" cy="52" rx="1.4" ry="2.3"/><ellipse cx="21" cy="48.5" rx="1.2" ry="1.9"/>
+        <ellipse cx="21" cy="45.5" rx="1" ry="1.5"/>
+        <ellipse cx="37" cy="52" rx="1.4" ry="2.3"/><ellipse cx="37" cy="48.5" rx="1.2" ry="1.9"/>
+        <ellipse cx="37" cy="45.5" rx="1" ry="1.5"/>
+        <ellipse cx="41" cy="47" rx="1.4" ry="2.3"/><ellipse cx="41" cy="43.5" rx="1.2" ry="1.9"/>
+        <ellipse cx="41" cy="40.5" rx="1" ry="1.5"/>
+      </g>
+      <g transform="translate(25,38)">
+        <circle cx="0" cy="0" r="5.5" fill="#e05080" opacity=".2"/>
+        <path d="M0,-4 Q2.2,-2 2.2,0 Q2.2,3 0,4.2 Q-2.2,3 -2.2,0 Q-2.2,-2 0,-4Z" fill="#e05080"/>
+        <path d="M-3.5,-2 Q-1,-1 0,1 Q-1,3.2 -3.8,3 Q-5.2,1 -4,-1Z" fill="#f07098" opacity=".9"/>
+        <path d="M3.5,-2 Q1,-1 0,1 Q1,3.2 3.8,3 Q5.2,1 4,-1Z" fill="#f07098" opacity=".9"/>
+        <path d="M-2.5,-3.8 Q.2,-3 1,-1.2 Q.2,1 -2.5,1 Q-4.2,-1 -3.5,-3Z" fill="#f888a8" opacity=".8"/>
+        <path d="M2.5,-3.8 Q-.2,-3 -1,-1.2 Q-.2,1 2.5,1 Q4.2,-1 3.5,-3Z" fill="#f888a8" opacity=".8"/>
+        <circle cx="0" cy="0" r="1.8" fill="#b02858"/>
+      </g>
+      <g transform="translate(33,36)">
+        <circle cx="0" cy="0" r="5" fill="#ff5888" opacity=".2"/>
+        <path d="M0,-4 Q2.2,-2 2.2,0 Q2.2,3 0,4.2 Q-2.2,3 -2.2,0 Q-2.2,-2 0,-4Z" fill="#ff5888"/>
+        <path d="M-3.5,-2 Q-1,-1 0,1 Q-1,3.2 -3.8,3 Q-5.2,1 -4,-1Z" fill="#ff80a8" opacity=".9"/>
+        <path d="M3.5,-2 Q1,-1 0,1 Q1,3.2 3.8,3 Q5.2,1 4,-1Z" fill="#ff80a8" opacity=".9"/>
+        <path d="M-2.5,-3.8 Q.2,-3 1,-1.2 Q.2,1 -2.5,1 Q-4.2,-1 -3.5,-3Z" fill="#ffa0c0" opacity=".8"/>
+        <path d="M2.5,-3.8 Q-.2,-3 -1,-1.2 Q-.2,1 2.5,1 Q4.2,-1 3.5,-3Z" fill="#ffa0c0" opacity=".8"/>
+        <circle cx="0" cy="0" r="1.8" fill="#c02860"/>
+      </g>
+    </svg>`
+  },
+  {
+    name:'Wildflower\nMeadow',
+    note:'Like the trail itself — colourful, wild, and full of little surprises around every bend.',
+    svg:`<svg viewBox="0 0 58 68" xmlns="http://www.w3.org/2000/svg">
+      <line x1="29" y1="64" x2="15" y2="45" stroke="#5a7a3a" stroke-width="1.3" stroke-linecap="round"/>
+      <line x1="29" y1="64" x2="22" y2="39" stroke="#5a7a3a" stroke-width="1.3" stroke-linecap="round"/>
+      <line x1="29" y1="64" x2="29" y2="34" stroke="#5a7a3a" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="29" y1="64" x2="36" y2="39" stroke="#5a7a3a" stroke-width="1.3" stroke-linecap="round"/>
+      <line x1="29" y1="64" x2="43" y2="45" stroke="#5a7a3a" stroke-width="1.3" stroke-linecap="round"/>
+      <ellipse cx="13" cy="54" rx="5" ry="2" fill="#6aab4a" transform="rotate(-42 13 54)" opacity=".8"/>
+      <ellipse cx="45" cy="53" rx="5" ry="2" fill="#6aab4a" transform="rotate(42 45 53)" opacity=".8"/>
+      <path d="M20,62 Q29,57 38,62 L36,68 Q29,65 22,68 Z" fill="#a0cc58"/>
+      <path d="M22,62 Q29,59 36,62 L35,67 Q29,64 23,67 Z" fill="#bce070" opacity=".55"/>
+      <g transform="translate(15,45)">
+        <g fill="#fff8b0"><ellipse cx="0" cy="-4" rx="1.4" ry="2.8"/><ellipse cx="2.8" cy="-2.8" rx="1.4" ry="2.8" transform="rotate(45)"/>
+        <ellipse cx="4" cy="0" rx="1.4" ry="2.8" transform="rotate(90)"/><ellipse cx="2.8" cy="2.8" rx="1.4" ry="2.8" transform="rotate(135)"/>
+        <ellipse cx="0" cy="4" rx="1.4" ry="2.8" transform="rotate(180)"/><ellipse cx="-2.8" cy="2.8" rx="1.4" ry="2.8" transform="rotate(225)"/>
+        <ellipse cx="-4" cy="0" rx="1.4" ry="2.8" transform="rotate(270)"/><ellipse cx="-2.8" cy="-2.8" rx="1.4" ry="2.8" transform="rotate(315)"/></g>
+        <circle cx="0" cy="0" r="2.2" fill="#f09820"/>
+      </g>
+      <g transform="translate(22,39)">
+        <g fill="#80b0ff"><ellipse cx="0" cy="-3.5" rx="1.2" ry="2.4"/><ellipse cx="2.5" cy="-2.5" rx="1.2" ry="2.4" transform="rotate(60)"/>
+        <ellipse cx="3.5" cy="0" rx="1.2" ry="2.4" transform="rotate(120)"/><ellipse cx="2.5" cy="2.5" rx="1.2" ry="2.4" transform="rotate(180)"/>
+        <ellipse cx="0" cy="3.5" rx="1.2" ry="2.4" transform="rotate(240)"/><ellipse cx="-2.5" cy="2.5" rx="1.2" ry="2.4" transform="rotate(300)"/></g>
+        <circle cx="0" cy="0" r="1.8" fill="#fff8c8"/>
+      </g>
+      <g transform="translate(29,34)">
+        <g fill="#ff90c0"><ellipse cx="0" cy="-5" rx="1.8" ry="3.4"/><ellipse cx="3.5" cy="-3.5" rx="1.8" ry="3.4" transform="rotate(45)"/>
+        <ellipse cx="5" cy="0" rx="1.8" ry="3.4" transform="rotate(90)"/><ellipse cx="3.5" cy="3.5" rx="1.8" ry="3.4" transform="rotate(135)"/>
+        <ellipse cx="0" cy="5" rx="1.8" ry="3.4" transform="rotate(180)"/><ellipse cx="-3.5" cy="3.5" rx="1.8" ry="3.4" transform="rotate(225)"/>
+        <ellipse cx="-5" cy="0" rx="1.8" ry="3.4" transform="rotate(270)"/><ellipse cx="-3.5" cy="-3.5" rx="1.8" ry="3.4" transform="rotate(315)"/></g>
+        <circle cx="0" cy="0" r="2.5" fill="#fff0a0"/>
+      </g>
+      <g transform="translate(36,39)">
+        <g fill="#ffa040"><ellipse cx="0" cy="-3.5" rx="1.2" ry="2.4"/><ellipse cx="2.5" cy="-2.5" rx="1.2" ry="2.4" transform="rotate(60)"/>
+        <ellipse cx="3.5" cy="0" rx="1.2" ry="2.4" transform="rotate(120)"/><ellipse cx="2.5" cy="2.5" rx="1.2" ry="2.4" transform="rotate(180)"/>
+        <ellipse cx="0" cy="3.5" rx="1.2" ry="2.4" transform="rotate(240)"/><ellipse cx="-2.5" cy="2.5" rx="1.2" ry="2.4" transform="rotate(300)"/></g>
+        <circle cx="0" cy="0" r="1.8" fill="#fff8c0"/>
+      </g>
+      <g transform="translate(43,45)">
+        <g fill="#c878e8"><ellipse cx="0" cy="-4" rx="1.4" ry="2.8"/><ellipse cx="2.8" cy="-2.8" rx="1.4" ry="2.8" transform="rotate(45)"/>
+        <ellipse cx="4" cy="0" rx="1.4" ry="2.8" transform="rotate(90)"/><ellipse cx="2.8" cy="2.8" rx="1.4" ry="2.8" transform="rotate(135)"/>
+        <ellipse cx="0" cy="4" rx="1.4" ry="2.8" transform="rotate(180)"/><ellipse cx="-2.8" cy="2.8" rx="1.4" ry="2.8" transform="rotate(225)"/>
+        <ellipse cx="-4" cy="0" rx="1.4" ry="2.8" transform="rotate(270)"/><ellipse cx="-2.8" cy="-2.8" rx="1.4" ry="2.8" transform="rotate(315)"/></g>
+        <circle cx="0" cy="0" r="2" fill="#fff5c0"/>
+      </g>
+    </svg>`
+  },
+  {
+    name:'Midnight\nOrchid',
+    note:'Rare and unforgettable — just like the feeling that made me want to ask you this.',
+    svg:`<svg viewBox="0 0 58 68" xmlns="http://www.w3.org/2000/svg">
+      <line x1="29" y1="64" x2="21" y2="43" stroke="#3a5a6a" stroke-width="1.4" stroke-linecap="round"/>
+      <line x1="29" y1="64" x2="29" y2="37" stroke="#3a5a6a" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="29" y1="64" x2="37" y2="43" stroke="#3a5a6a" stroke-width="1.4" stroke-linecap="round"/>
+      <ellipse cx="18" cy="53" rx="5" ry="2" fill="#4a8a7a" transform="rotate(-35 18 53)" opacity=".8"/>
+      <ellipse cx="40" cy="52" rx="5" ry="2" fill="#4a8a7a" transform="rotate(35 40 52)" opacity=".8"/>
+      <path d="M20,62 Q29,57 38,62 L36,68 Q29,65 22,68 Z" fill="#5838a0"/>
+      <path d="M22,62 Q29,59 36,62 L35,67 Q29,64 23,67 Z" fill="#7858c8" opacity=".55"/>
+      <g transform="translate(21,43)">
+        <ellipse cx="-4" cy="-2" rx="3" ry="1.4" fill="#8838c0" transform="rotate(-28 -4 -2)"/>
+        <ellipse cx="4" cy="-2" rx="3" ry="1.4" fill="#8838c0" transform="rotate(28 4 -2)"/>
+        <ellipse cx="0" cy="-5.5" rx="2" ry="3" fill="#9848d0"/>
+        <ellipse cx="-3.5" cy="2.5" rx="2.5" ry="1.3" fill="#b060e0" transform="rotate(22 -3.5 2.5)"/>
+        <ellipse cx="3.5" cy="2.5" rx="2.5" ry="1.3" fill="#b060e0" transform="rotate(-22 3.5 2.5)"/>
+        <ellipse cx="0" cy="1.5" rx="2.2" ry="3" fill="#d868b8"/>
+        <circle cx="0" cy="0" r="1.2" fill="#fff0f8"/><circle cx="0" cy="0" r=".6" fill="#b02898"/>
+      </g>
+      <g transform="translate(29,37)">
+        <ellipse cx="-4.5" cy="-2.2" rx="3.3" ry="1.6" fill="#6828a8" transform="rotate(-28 -4.5 -2.2)"/>
+        <ellipse cx="4.5" cy="-2.2" rx="3.3" ry="1.6" fill="#6828a8" transform="rotate(28 4.5 -2.2)"/>
+        <ellipse cx="0" cy="-6" rx="2.3" ry="3.5" fill="#7838b8"/>
+        <ellipse cx="-4" cy="3" rx="2.8" ry="1.5" fill="#9848c8" transform="rotate(22 -4 3)"/>
+        <ellipse cx="4" cy="3" rx="2.8" ry="1.5" fill="#9848c8" transform="rotate(-22 4 3)"/>
+        <ellipse cx="0" cy="2" rx="2.6" ry="3.6" fill="#cc58a8"/>
+        <circle cx="0" cy="0" r="1.4" fill="#fff5ff"/><circle cx="0" cy="0" r=".75" fill="#98189880"/>
+      </g>
+      <g transform="translate(37,43)">
+        <ellipse cx="-4" cy="-2" rx="3" ry="1.4" fill="#8838c0" transform="rotate(-28 -4 -2)"/>
+        <ellipse cx="4" cy="-2" rx="3" ry="1.4" fill="#8838c0" transform="rotate(28 4 -2)"/>
+        <ellipse cx="0" cy="-5.5" rx="2" ry="3" fill="#9848d0"/>
+        <ellipse cx="-3.5" cy="2.5" rx="2.5" ry="1.3" fill="#b060e0" transform="rotate(22 -3.5 2.5)"/>
+        <ellipse cx="3.5" cy="2.5" rx="2.5" ry="1.3" fill="#b060e0" transform="rotate(-22 3.5 2.5)"/>
+        <ellipse cx="0" cy="1.5" rx="2.2" ry="3" fill="#d868b8"/>
+        <circle cx="0" cy="0" r="1.2" fill="#fff0f8"/><circle cx="0" cy="0" r=".6" fill="#b02898"/>
+      </g>
+    </svg>`
+  }
+];
+
+let chosenBouquet = null;
+let tempBouquet   = null;
+
+// Build grid
+const bGrid = document.getElementById('bouquetGrid');
+BOUQUETS.forEach((b, i) => {
+  const card = document.createElement('div');
+  card.className = 'bouquet-card';
+  card.dataset.idx = i;
+  card.innerHTML = `<div class="bouquet-svg-wrap">${b.svg}</div><div class="bouquet-name">${b.name.replace('\n','<br>')}</div>`;
+  card.addEventListener('click', () => {
+    bGrid.querySelectorAll('.bouquet-card').forEach(c => c.classList.remove('chosen'));
+    card.classList.add('chosen');
+    tempBouquet = i;
+    document.getElementById('bouquetConfirm').classList.add('ready');
+  });
+  bGrid.appendChild(card);
+});
+
+function openBouquet() {
+  document.getElementById('bouquetOverlay').classList.add('open');
+  if (chosenBouquet !== null) {
+    bGrid.querySelectorAll('.bouquet-card').forEach((c, i) => c.classList.toggle('chosen', i === chosenBouquet));
+    tempBouquet = chosenBouquet;
+    document.getElementById('bouquetConfirm').classList.add('ready');
+  }
+}
+function closeBouquet() {
+  document.getElementById('bouquetOverlay').classList.remove('open');
+}
+function confirmBouquet() {
+  if (tempBouquet === null) return;
+  chosenBouquet = tempBouquet;
+  closeBouquet();
+  const b = BOUQUETS[chosenBouquet];
+  document.getElementById('bouquetRevealSvg').innerHTML = b.svg;
+  document.getElementById('bouquetRevealNote').textContent = b.note;
+  document.getElementById('bouquetReveal').classList.add('visible');
+  document.getElementById('changeBouquetBtn').style.display = 'inline-block';
+}
+
+// Open bouquet chooser first, then letter
+document.getElementById('openModal').addEventListener('click', () => {
+  openBouquet();
+});
+
+/* ── MODAL ── */
+const overlay = document.getElementById('modal');
+
+// confirmBouquet opens the actual letter after choosing
+const _origConfirm = confirmBouquet;
+window.confirmBouquet = function() {
+  _origConfirm();
+  setTimeout(() => {
+    overlay.classList.add('open');
+    fireConfetti();
+  }, 260);
+};
+
+document.getElementById('closeModal').addEventListener('click', () => overlay.classList.remove('open'));
+overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
+
+
+/* ── SCROLL REVEAL ── */
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:.14, root: document.getElementById('app')});
+document.querySelectorAll('.reveal,.tl-item').forEach(el=>io.observe(el));
+
+/* ════════════════════════════════════════
+   HOVER ZONE — CONTAINED IMAGE TRAIL
+════════════════════════════════════════ */
+const zone      = document.getElementById('hoverZone');
+const cursorImg = document.getElementById('cursorImg');
+
+const IMGS = [
+  'https://images.pexels.com/photos/799443/pexels-photo-799443.jpeg?auto=compress&cs=tinysrgb&w=400',
+  'https://images.pexels.com/photos/1910236/pexels-photo-1910236.jpeg?auto=compress&cs=tinysrgb&w=400',
+  'https://images.pexels.com/photos/2832382/pexels-photo-2832382.jpeg?auto=compress&cs=tinysrgb&w=400',
+  'https://images.pexels.com/photos/2333293/pexels-photo-2333293.jpeg?auto=compress&cs=tinysrgb&w=400',
+  'https://images.pexels.com/photos/604684/pexels-photo-604684.jpeg?auto=compress&cs=tinysrgb&w=400',
+  'https://images.pexels.com/photos/3308588/pexels-photo-3308588.jpeg?auto=compress&cs=tinysrgb&w=400',
+  'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=400',
+];
+IMGS.forEach(s=>{ const i=new Image; i.src=s; });
+
+/* variant configs */
+const VARIANTS={
+  1:{spacing:55, w:110, h:74,  radius:12,  duration:900,  rotation:'none',    glow:false, scale:true,  ribbon:false},
+  2:{spacing:40, w:90,  h:90,  radius:50,  duration:800,  rotation:'random',  glow:false, scale:true,  ribbon:false},
+  3:{spacing:35, w:105, h:70,  radius:14,  duration:1000, rotation:'pattern', glow:false, scale:true,  ribbon:false},
+  4:{spacing:30, w:82,  h:82,  radius:10,  duration:700,  rotation:'none',    glow:true,  scale:true,  ribbon:false},
+  5:{spacing:50, w:118, h:80,  radius:16,  duration:1100, rotation:'random',  glow:false, scale:true,  ribbon:false},
+  6:{spacing:22, w:68,  h:68,  radius:8,   duration:1200, rotation:'none',    glow:false, scale:false, ribbon:true},
+  7:{spacing:45, w:100, h:100, radius:50,  duration:950,  rotation:'pattern', glow:true,  scale:true,  ribbon:false},
+};
+
+let currentVariant=1, imgIdx=0, cursorImgIdx=0;
+let lastLX=-999, lastLY=-999, rotPat=0;
+let cix=0, ciy=0, tcix=0, tciy=0;
+
+/* rAF: smoothly move cursor img */
+(function tickCI(){
+  cix+=(tcix-cix)*0.16; ciy+=(tciy-ciy)*0.16;
+  cursorImg.style.left=cix+'px'; cursorImg.style.top=ciy+'px';
+  requestAnimationFrame(tickCI);
+})();
+
+zone.addEventListener('mouseenter',()=>{
+  cursorImg.style.opacity='1';
+  cursorImg.style.transform='translate(-50%,-50%) scale(1)';
+});
+zone.addEventListener('mouseleave',()=>{
+  cursorImg.style.opacity='0';
+  cursorImg.style.transform='translate(-50%,-50%) scale(0.75)';
+  lastLX=-999; lastLY=-999;
+});
+
+zone.addEventListener('mousemove', e=>{
+  const rect=zone.getBoundingClientRect();
+  const lx=e.clientX-rect.left;
+  const ly=e.clientY-rect.top;
+  tcix=lx; tciy=ly;
+  spawnTrail(lx, ly, e.clientX-lastLX, e.clientY-lastLY);
+  lastLX=e.clientX; lastLY=e.clientY;
+});
+
+/* ── TOUCH SUPPORT for hover zone ── */
+zone.addEventListener('touchstart', e=>{
+  e.preventDefault();
+  const t=e.touches[0];
+  const rect=zone.getBoundingClientRect();
+  const lx=t.clientX-rect.left, ly=t.clientY-rect.top;
+  tcix=lx; tciy=ly; cix=lx; ciy=ly;
+  lastLX=t.clientX; lastLY=t.clientY;
+  cursorImg.style.opacity='1';
+  cursorImg.style.transform='translate(-50%,-50%) scale(1)';
+}, {passive:false});
+
+zone.addEventListener('touchmove', e=>{
+  e.preventDefault();
+  const t=e.touches[0];
+  const rect=zone.getBoundingClientRect();
+  const lx=t.clientX-rect.left, ly=t.clientY-rect.top;
+  tcix=lx; tciy=ly;
+  spawnTrail(lx, ly, t.clientX-lastLX, t.clientY-lastLY);
+  lastLX=t.clientX; lastLY=t.clientY;
+}, {passive:false});
+
+zone.addEventListener('touchend', ()=>{
+  cursorImg.style.opacity='0';
+  cursorImg.style.transform='translate(-50%,-50%) scale(0.75)';
+  lastLX=-999; lastLY=-999;
+});
+
+function spawnTrail(lx, ly, ddx, ddy){
+  const cfg=VARIANTS[currentVariant];
+  const dx=lx-lastLX, dy=ly-lastLY;
+  if(Math.sqrt(dx*dx+dy*dy)<cfg.spacing) return;
+
+  /* swap cursor image with crossfade */
+  cursorImgIdx=(cursorImgIdx+1)%IMGS.length;
+  cursorImg.style.opacity='0';
+  cursorImg.style.transform='translate(-50%,-50%) scale(0.88)';
+  setTimeout(()=>{
+    cursorImg.src=IMGS[cursorImgIdx];
+    cursorImg.style.opacity='1';
+    cursorImg.style.transform='translate(-50%,-50%) scale(1)';
+  },110);
+
+  /* rotation */
+  let rot=0;
+  if(cfg.rotation==='random')  rot=-18+Math.random()*36;
+  if(cfg.rotation==='pattern') { rot=rotPat; rotPat=(rotPat+24)%72-36; }
+
+  /* ribbon offset */
+  const ribbonY=cfg.ribbon?(imgIdx%3-1)*26:0;
+
+  /* spawn position */
+  const ox=0, oy=ribbonY;
+  const el=document.createElement('img');
+  el.src=IMGS[imgIdx%IMGS.length]; imgIdx++;
+  el.style.cssText=`
+    position:absolute; pointer-events:none; z-index:10;
+    width:${cfg.w}px; height:${cfg.h}px;
+    border-radius:${cfg.radius}px; object-fit:cover;
+    left:${lx+ox}px; top:${ly+oy}px;
+    transform:translate(-50%,-50%) ${cfg.scale?'scale(0.5)':'scaleX(0)'} rotate(${rot}deg);
+    opacity:0; filter:blur(5px);
+    box-shadow:${cfg.glow
+      ?'0 0 22px rgba(255,200,230,.55),0 0 42px rgba(100,160,255,.3),0 6px 28px rgba(0,0,0,.35)'
+      :'0 6px 28px rgba(0,0,0,.35)'};
+    border:1.5px solid rgba(255,255,255,.18);
+    transition:transform .36s cubic-bezier(0.23,1,0.32,1),opacity .26s ease,filter .26s ease;
+  `;
+  zone.appendChild(el);
+
+  requestAnimationFrame(()=>{
+    el.style.transform=`translate(-50%,-50%) scale(1) rotate(${rot}deg)`;
+    el.style.opacity=cfg.glow?'0.9':'1';
+    el.style.filter='blur(0px)';
+  });
+
+  setTimeout(()=>{
+    el.style.transition='transform .5s cubic-bezier(0.23,1,0.32,1),opacity .45s ease,filter .45s ease';
+    el.style.transform=`translate(-50%,-50%) scale(0.72) rotate(${rot+(cfg.rotation!=='none'?5:0)}deg)`;
+    el.style.opacity='0';
+    el.style.filter='blur(4px)';
+    setTimeout(()=>el.remove(), 520);
+  }, cfg.duration);
+}
+
+/* variant buttons */
+document.getElementById('variantBar').addEventListener('click',e=>{
+  const btn=e.target.closest('.vbtn'); if(!btn)return;
+  currentVariant=parseInt(btn.dataset.v);
+  rotPat=0; imgIdx=0;
+  zone.querySelectorAll('img:not(.cursor-img)').forEach(el=>el.remove());
+  document.querySelectorAll('.vbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+});
+/* ── CORNER PLAYER ── */
+const CP_TRACKS = [
+  { name:'Golden Hour',           artist:'JVKE',             dur:'3:28', secs:208,
+    art:`<svg viewBox="0 0 52 52" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="cp0" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffdb58"/><stop offset="55%" stop-color="#ff8c42"/><stop offset="100%" stop-color="#c0392b"/></radialGradient></defs><rect width="52" height="52" rx="8" fill="url(#cp0)"/><circle cx="26" cy="26" r="12" fill="rgba(0,0,0,.18)"/><circle cx="26" cy="14" r="3.5" fill="rgba(255,240,160,.75)"/></svg>` },
+  { name:'Bloom',                  artist:'The Paper Kites',  dur:'3:02', secs:182,
+    art:`<svg viewBox="0 0 52 52" xmlns="http://www.w3.org/2000/svg"><rect width="52" height="52" rx="8" fill="#1e4a2e"/><circle cx="26" cy="30" r="11" fill="#7ab87a" opacity=".5"/><circle cx="26" cy="20" r="8" fill="#ffb3ce" opacity=".85"/><circle cx="18" cy="26" r="6" fill="#ffcce0" opacity=".7"/><circle cx="34" cy="26" r="6" fill="#ffb3ce" opacity=".7"/></svg>` },
+  { name:'Better Together',        artist:'Jack Johnson',     dur:'3:26', secs:206,
+    art:`<svg viewBox="0 0 52 52" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cp2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#87ceeb"/><stop offset="100%" stop-color="#f4a460"/></linearGradient></defs><rect width="52" height="52" rx="8" fill="url(#cp2)"/><circle cx="26" cy="17" r="7" fill="#ffd700" opacity=".9"/><path d="M0,38 Q13,30 26,36 Q39,42 52,34 L52,52 L0,52Z" fill="#8b6914" opacity=".8"/></svg>` },
+  { name:'Falling Like The Stars', artist:'James Arthur',     dur:'3:47', secs:227,
+    art:`<svg viewBox="0 0 52 52" xmlns="http://www.w3.org/2000/svg"><rect width="52" height="52" rx="8" fill="#08122e"/><circle cx="12" cy="12" r="1.5" fill="#fff" opacity=".7"/><circle cx="30" cy="9" r="1.2" fill="#fff" opacity=".6"/><circle cx="42" cy="18" r="1.8" fill="#fff" opacity=".75"/><path d="M26,30 L28,37 L35,37 L29.5,41.5 L31.5,48.5 L26,44 L20.5,48.5 L22.5,41.5 L17,37 L24,37Z" fill="#ffd700" opacity=".9"/></svg>` },
+  { name:'Electric Love',          artist:'BØRNS',            dur:'3:37', secs:217,
+    art:`<svg viewBox="0 0 52 52" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cp4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7000dd"/><stop offset="100%" stop-color="#ff1480"/></linearGradient></defs><rect width="52" height="52" rx="8" fill="url(#cp4)"/><path d="M26,8 L31,20 L26,15 L21,20Z" fill="rgba(255,255,140,.9)"/><path d="M26,20 L34,34 L26,28 L18,34Z" fill="rgba(255,255,190,.7)"/></svg>` },
+  { name:'Dreaming of You',        artist:'Selena',           dur:'3:55', secs:235,
+    art:`<svg viewBox="0 0 52 52" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="cp5" cx="50%" cy="30%" r="70%"><stop offset="0%" stop-color="#ff9ec0"/><stop offset="100%" stop-color="#4a1a40"/></radialGradient></defs><rect width="52" height="52" rx="8" fill="url(#cp5)"/><path d="M26,17 Q35,12 35,20 Q35,28 26,34 Q17,28 17,20 Q17,12 26,17Z" fill="rgba(255,255,255,.3)"/></svg>` },
+];
+
+let cpIdx      = 0, cpPlaying  = true, cpShuffleOn = false;
+let cpRepeatOn = false, cpProgress = 0, cpCardOpen = false, cpTimer = null;
+
+function cpRender() {
+  const t = CP_TRACKS[cpIdx];
+  document.getElementById('cpThumb').innerHTML        = t.art;
+  document.getElementById('cpPillName').textContent   = t.name;
+  document.getElementById('cpPillArtist').textContent = t.artist;
+  document.getElementById('cpPillWave').classList.toggle('paused', !cpPlaying);
+  document.getElementById('cpCardArt').innerHTML      = t.art;
+  document.getElementById('cpCardName').textContent   = t.name;
+  document.getElementById('cpCardArtist').textContent = t.artist;
+  document.getElementById('cpTimeTot').textContent    = t.dur;
+  const pb = document.getElementById('cpPlayBtn');
+  pb.textContent = cpPlaying ? '⏸' : '▶';
+  pb.classList.toggle('playing', cpPlaying);
+  cpUpdateProgress();
+}
+function cpUpdateProgress() {
+  const t = CP_TRACKS[cpIdx];
+  document.getElementById('cpProgFill').style.width = (cpProgress / t.secs * 100) + '%';
+  const m = Math.floor(cpProgress/60), s = Math.floor(cpProgress%60);
+  document.getElementById('cpTimeCur').textContent = m + ':' + String(s).padStart(2,'0');
+}
+function cpStartTimer() {
+  clearInterval(cpTimer);
+  if (!cpPlaying) return;
+  cpTimer = setInterval(() => {
+    cpProgress = Math.min(cpProgress + 0.5, CP_TRACKS[cpIdx].secs);
+    cpUpdateProgress();
+    if (cpProgress >= CP_TRACKS[cpIdx].secs) {
+      clearInterval(cpTimer);
+      if (cpRepeatOn) { cpProgress = 0; cpStartTimer(); } else cpNext();
+    }
+  }, 500);
+}
+function cpTogglePlay() { cpPlaying=!cpPlaying; cpRender(); if(cpPlaying) cpStartTimer(); else clearInterval(cpTimer); }
+function cpNext() { cpIdx=cpShuffleOn?Math.floor(Math.random()*CP_TRACKS.length):(cpIdx+1)%CP_TRACKS.length; cpProgress=0; cpPlaying=true; cpRender(); cpStartTimer(); }
+function cpPrev() { if(cpProgress>3){cpProgress=0;cpUpdateProgress();return;} cpIdx=(cpIdx-1+CP_TRACKS.length)%CP_TRACKS.length; cpProgress=0; cpPlaying=true; cpRender(); cpStartTimer(); }
+function cpShuffle() { cpShuffleOn=!cpShuffleOn; document.getElementById('cpShuffleBtn').classList.toggle('active',cpShuffleOn); }
+function cpRepeat()  { cpRepeatOn=!cpRepeatOn;   document.getElementById('cpRepeatBtn').classList.toggle('active',cpRepeatOn); }
+function cpScrub(e)  { cpProgress=(e.offsetX/e.currentTarget.offsetWidth)*CP_TRACKS[cpIdx].secs; cpUpdateProgress(); }
+function cpToggleCard() { cpCardOpen=!cpCardOpen; document.getElementById('cpCard').classList.toggle('open',cpCardOpen); }
+
+// Init player after DOM is ready
+document.addEventListener("DOMContentLoaded", function() {
+  cpRender();
+  cpStartTimer();
+});
+
+
+/* -- SUMMIT SCENE -- */
+function openSummit(){document.getElementById('summitOverlay').classList.add('open');requestAnimationFrame(drawSummitScene);}
+function closeSummit(){document.getElementById('summitOverlay').classList.remove('open');}
+function drawSummitScene(){
+  var cv=document.getElementById('summitCanvas');if(!cv)return;
+  var dpr=window.devicePixelRatio||1,CW=cv.offsetWidth,CH=cv.offsetHeight;
+  cv.width=CW*dpr;cv.height=CH*dpr;
+  var ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
+  var W=CW,H=CH,tick=0,stars=[],flies=[];
+  for(var i=0;i<40;i++)stars.push({x:Math.random()*W,y:Math.random()*H*.65,r:Math.random()*1.2+.4,spd:Math.random()*.015+.006,ph:Math.random()*Math.PI*2});
+  for(var i=0;i<8;i++)flies.push({x:W*.1+Math.random()*W*.8,y:H*.55+Math.random()*H*.35,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.3,ph:Math.random()*Math.PI*2,r:Math.random()*1.4+.8});
+  function frame(){
+    ctx.clearRect(0,0,W,H);tick++;
+    var sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#0a0520');sky.addColorStop(.35,'#1a0838');sky.addColorStop(.65,'#2e0d30');sky.addColorStop(.8,'#8c2a10');sky.addColorStop(.92,'#d45010');sky.addColorStop(1,'#ff8020');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+    for(var i=0;i<stars.length;i++){var s=stars[i],a=.3+.55*Math.abs(Math.sin(tick*s.spd+s.ph));ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle='rgba(255,255,240,'+(a*(1-Math.max(0,(s.y-H*.45)/(H*.2))))+')';ctx.fill();}
+    var hg=ctx.createRadialGradient(W/2,H*.78,0,W/2,H*.78,W*.65);hg.addColorStop(0,'rgba(255,220,80,.7)');hg.addColorStop(.15,'rgba(255,140,30,.5)');hg.addColorStop(.4,'rgba(200,50,10,.22)');hg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=hg;ctx.fillRect(0,0,W,H);
+    var sd=ctx.createRadialGradient(W/2,H*.78,0,W/2,H*.78,28);sd.addColorStop(0,'rgba(255,255,180,1)');sd.addColorStop(.4,'rgba(255,220,80,.9)');sd.addColorStop(1,'rgba(255,140,30,0)');ctx.beginPath();ctx.arc(W/2,H*.78,26,Math.PI,0);ctx.fillStyle=sd;ctx.fill();
+    ctx.beginPath();ctx.moveTo(0,H*.88);ctx.lineTo(W*.07,H*.57);ctx.lineTo(W*.2,H*.73);ctx.lineTo(W*.31,H*.49);ctx.lineTo(W*.45,H*.66);ctx.lineTo(W*.57,H*.45);ctx.lineTo(W*.71,H*.63);ctx.lineTo(W*.83,H*.51);ctx.lineTo(W*.94,H*.69);ctx.lineTo(W,H*.81);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();
+    var fm=ctx.createLinearGradient(0,H*.44,0,H);fm.addColorStop(0,'#2a1448');fm.addColorStop(1,'#180c30');ctx.fillStyle=fm;ctx.fill();
+    ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(0,H*.83);ctx.lineTo(W*.14,H*.76);ctx.lineTo(W*.27,H*.89);ctx.lineTo(W*.37,H*.69);ctx.lineTo(W*.5,H*.53);ctx.lineTo(W*.63,H*.69);ctx.lineTo(W*.73,H*.79);ctx.lineTo(W*.87,H*.71);ctx.lineTo(W,H*.81);ctx.lineTo(W,H);ctx.closePath();
+    var mm=ctx.createLinearGradient(0,H*.52,0,H);mm.addColorStop(0,'#3d1c5c');mm.addColorStop(.6,'#28124a');mm.addColorStop(1,'#180a2e');ctx.fillStyle=mm;ctx.fill();
+    ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(0,H*.91);ctx.quadraticCurveTo(W*.25,H*.85,W*.5,H*.88);ctx.quadraticCurveTo(W*.75,H*.91,W,H*.87);ctx.lineTo(W,H);ctx.closePath();
+    var fg=ctx.createLinearGradient(0,H*.85,0,H);fg.addColorStop(0,'#1e0c38');fg.addColorStop(1,'#100620');ctx.fillStyle=fg;ctx.fill();
+    var sx=W*.5,sy=H*.53,bob=Math.sin(tick*.045)*1.4;
+    ctx.beginPath();ctx.ellipse(sx,sy+14,28,8,0,0,Math.PI*2);ctx.fillStyle='rgba(40,20,60,.8)';ctx.fill();
+    ctx.save();ctx.translate(sx-13,sy+bob*.6);ctx.beginPath();ctx.roundRect(-5,-18,10,18,4);ctx.fillStyle='#1a0830';ctx.fill();ctx.beginPath();ctx.arc(0,-23,7,0,Math.PI*2);ctx.fillStyle='#1e0c38';ctx.fill();ctx.restore();
+    ctx.save();ctx.translate(sx+13,sy+bob);ctx.beginPath();ctx.roundRect(-5,-20,11,20,4);ctx.fillStyle='#180c2e';ctx.fill();ctx.beginPath();ctx.moveTo(-5,-12);ctx.quadraticCurveTo(-18,-14,-24,-18);ctx.lineWidth=4;ctx.strokeStyle='#1a0c30';ctx.lineCap='round';ctx.stroke();ctx.beginPath();ctx.arc(0,-26,7.5,0,Math.PI*2);ctx.fillStyle='#200e3a';ctx.fill();ctx.restore();
+    for(var i=0;i<flies.length;i++){var f=flies[i];f.x+=f.vx;f.y+=f.vy;if(f.x<0||f.x>W)f.vx*=-1;if(f.y<H*.5||f.y>H*.95)f.vy*=-1;var fa=.4+.6*Math.abs(Math.sin(tick*.04+f.ph));ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.shadowBlur=6;ctx.shadowColor='rgba(180,255,100,.7)';ctx.fillStyle='rgba(220,255,140,'+fa+')';ctx.fill();ctx.shadowBlur=0;}
+    requestAnimationFrame(frame);
+  }
+  frame();
+}
+</script>
+
+</div><!-- /#app -->
+
+<div class="summit-overlay" id="summitOverlay">
+  <div class="summit-modal">
+    <div class="summit-close" onclick="closeSummit()">&#x2715;</div>
+    <div class="summit-scene-wrap"><canvas id="summitCanvas"></canvas></div>
+    <div class="summit-content">
+      <div class="summit-title">We made it to the top,<br><em>together.</em></div>
+      <div class="summit-body">This is what I pictured when I thought about asking you &mdash; <em>just the two of us, somewhere quiet and beautiful,</em> watching the day turn gold.</div>
+      <div class="summit-sig">&#8212; from someone who really wants this to be real &#x1F33F;</div>
+      <button class="summit-cta" onclick="closeSummit()">Let&#x2019;s actually do this &#x1F97E;</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
